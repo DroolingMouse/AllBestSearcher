@@ -1,0 +1,20 @@
+{
+  "name": "zhidao-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "知道 —— 面向有明确目标自学者的 AI 学习路径规划与学习辅助工具（黑客松 Demo）",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "dependencies": {
+    "@toast-ui/editor": "^3.2.2",
+    "dompurify": "^3.5.0",
+    "dotenv": "^16.4.5",
+    "echarts": "^5.5.1",
+    "express": "^4.19.2",
+    "marked": "^12.0.2",
+    "pdfjs-dist": "^3.11.174"
+  }
+}

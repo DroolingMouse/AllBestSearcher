@@ -1,0 +1,370 @@
+// 入口：侧边栏（闭环导航）+ 移动端底部 Tab + hash 路由 + 登录守卫 + 主题
+import { api, authApi, getToken, setToken, getActivePlanId, setActivePlanId } from './api.js';
+import { esc, toast, initTheme, toggleTheme, getTheme, kanshan, APP_NAME } from './ui.js';
+import { setQuotaWidgetVisible } from './quota-widget.js';
+import { renderAuth } from './views/auth.js';
+import { renderHome } from './views/home.js';
+import { renderDiagnosis } from './views/diagnosis.js';
+import { renderPlan } from './views/plan.js';
+import { renderPlanEdit } from './views/plan-edit.js';
+import { renderLearn } from './views/learn.js';
+import { renderQuiz } from './views/quiz.js';
+import { renderReview, renderExperiences } from './views/review.js';
+import { renderDashboard } from './views/dashboard.js';
+import { renderStages } from './views/stages.js';
+import { renderMapPage } from './views/map.js';
+import { renderAlbum } from './views/album.js';
+import { renderMe } from './views/me.js';
+import { renderPlanNew } from './views/plan-new.js';
+import { renderClarifyPage } from './views/clarify.js';
+import { initTutor, setTutorContext } from './tutor.js';
+import { maybeShowOnboarding } from './onboarding.js';
+
+let session = null;
+let plans = [];
+let currentUser = null;
+// 侧边栏分组手动展开/收起意图（跨路由记忆）：未手动操作过的分组，激活所在组自动展开
+const navGroupIntent = new Map();
+
+async function refresh() {
+  const out = await api.state();
+  session = out.session;
+  plans = out.plans || [];
+  currentUser = out.user;
+  // 本地记录的活动计划若已不存在，则跟随服务端默认（最近更新）
+  const active = getActivePlanId();
+  if (active && !plans.some((p) => p.id === active)) {
+    setActivePlanId(plans[0]?.id || '');
+  }
+  renderSidebar();
+  renderTabbar();
+  return session;
+}
+
+// 当前应该学习/测验/复盘的阶段：优先进行中，其次第一个未复盘，兜底第一个
+function currentStage() {
+  if (!session?.plan?.stages?.length) return null;
+  const stages = session.plan.stages;
+  return (
+    stages.find((s) => s.status === 'learning') ||
+    stages.find((s) => s.status === 'pending') ||
+    stages.find((s) => s.status === 'tested') ||
+    stages[0]
+  );
+}
+
+function renderSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const hash = location.hash || '#/home';
+  const loggedIn = Boolean(getToken());
+  // 分组激活判定（用于「默认折叠 + 激活组自动展开」）
+  const inLoop = (h) => ['#dashboard', '#stages', '#plan', '#learn', '#quiz'].some((p) => h.startsWith(p));
+  const inReview = (h) => ['#review', '#experiences'].some((p) => h.startsWith(p));
+  const inMine = (h) => ['#home', '#me', '#new-plan'].some((p) => h.startsWith(p));
+  const inAssets = (h) => h.startsWith('#/assets');
+  // 额度悬浮窗跟随登录态显隐（悬浮窗本体挂在 body 上，不随侧边栏重渲染丢失）
+  setQuotaWidgetVisible(loggedIn);
+
+  const themeBtn = `<button class="theme-toggle" id="btn-theme" title="切换深色/浅色模式">${getTheme() === 'dark' ? '☀️' : '🌙'}</button>`;
+
+  if (!loggedIn) {
+    sidebar.innerHTML = `
+      <div class="logo">
+        <div class="logo-badge">${kanshan("greet", 38, "logo-mascot", "刘看山")}</div>
+        <div>
+          <div class="logo-name">${APP_NAME}</div>
+          <div class="logo-sub">AI 学习路径规划</div>
+        </div>
+        ${themeBtn}
+      </div>
+      <div style="margin-top:auto;padding:10px;font-size:12px;color:var(--ink-3);">
+        未登录 · 请先注册或登录
+      </div>`;
+    bindTheme();
+    return;
+  }
+
+  const stage = currentStage();
+  const stageReady = Boolean(session?.plan?.stages?.length);
+  const navItem = (href, icon, label, { disabled = false, active = false, badge = '' } = {}) => `
+    <a class="nav-item ${active ? 'active' : ''} ${disabled ? 'is-disabled' : ''}" href="${disabled ? 'javascript:void(0)' : href}"
+       ${disabled ? 'title="先生成学习路径后可用"' : ''}>
+      <span class="icon">${icon}</span>${label}${badge ? `<span class="nav-badge">${badge}</span>` : ''}
+    </a>`;
+
+  const expCount = session?.experiences?.length || 0;
+  const stageLabel = stage ? `· ${esc(stage.name.length > 6 ? `${stage.name.slice(0, 6)}…` : stage.name)}` : '';
+  const activePlan = plans.find((p) => p.id === (getActivePlanId() || plans[0]?.id)) || plans[0] || null;
+
+  // 可折叠分组：默认全部折叠（激活所在组自动展开）；手动展开/收起跨路由记忆。
+  // 「展开/收起」小按钮与组标题同体（同一个 <summary>，点击标题任意位置都生效）
+  const navGroup = (key, name, items, isActive) => {
+    const open = navGroupIntent.has(key) ? navGroupIntent.get(key) : isActive;
+    return `
+    <details class="nav-group-wrap" data-group="${key}" ${open ? 'open' : ''}>
+      <summary class="nav-group" title="点击${open ? '收起' : '展开'}「${name}」">
+        <span class="nav-group-name">${name}</span>
+        <span class="nav-toggle-chip">${open ? '收起' : '展开'}</span>
+      </summary>
+      <div class="nav-group-items">${items}</div>
+    </details>`;
+  };
+
+  // 计划切换器：当前计划名可点开下拉，快速切换/管理（放在 Logo 下方一级位置，
+  // 不再埋进「我的计划」折叠组——分组默认折叠后切换入口必须常驻可见）
+  const planSwitcher = plans.length
+    ? `
+    <details class="plan-switcher">
+      <summary title="切换学习计划">
+        <span class="ps-icon">🗂️</span>
+        <span class="ps-name">${esc(activePlan?.title || '选择计划')}</span>
+        <span class="ps-arrow">▾</span>
+      </summary>
+      <div class="ps-menu">
+        ${plans
+          .map(
+            (p) => `
+          <button class="ps-item ${activePlan?.id === p.id ? 'current' : ''}" data-plan-id="${esc(p.id)}">
+            <span class="ps-dot"></span>${esc(p.title)}
+          </button>`
+          )
+          .join('')}
+        <a class="ps-manage" href="#/home">管理我的计划 →</a>
+      </div>
+    </details>`
+    : `
+    <a class="plan-switcher empty" href="#/home">
+      <span class="ps-icon">🗂️</span><span class="ps-name">创建第一个计划</span>
+    </a>`;
+
+  sidebar.innerHTML = `
+    <div class="logo">
+      <div class="logo-badge">${kanshan("greet", 38, "logo-mascot", "刘看山")}</div>
+      <div>
+        <div class="logo-name">${APP_NAME}</div>
+        <div class="logo-sub">AI 学习路径规划</div>
+      </div>
+        ${themeBtn}
+      </div>
+      <div class="side-switch">
+        <div class="side-switch-label">切换计划</div>
+        ${planSwitcher}
+      </div>
+      ${navGroup('loop', '学习闭环', [
+        navItem('#/dashboard', '📊', '数据看板', { active: hash.startsWith('#/dashboard'), disabled: !session?.plan }),
+        navItem('#/stages', '📋', '阶段详情', { active: hash.startsWith('#/stages') || hash.startsWith('#/plan'), disabled: !session?.plan }),
+        navItem(stage ? `#/learn/${stage.id}` : '#/home', '📖', `笔记及学习${stageLabel}`, { active: hash.startsWith('#/learn'), disabled: !stageReady }),
+        navItem(stage ? `#/quiz/${stage.id}` : '#/home', '✏️', `测验${stageLabel}`, { active: hash.startsWith('#/quiz'), disabled: !stageReady })
+      ].join(''), inLoop(hash))}
+      ${navGroup('review', '复盘与调整', [
+        navItem(stage ? `#/review/${stage.id}` : '#/home', '🔁', `阶段复盘${stageLabel}`, { active: hash.startsWith('#/review'), disabled: !(stage && ['tested', 'reviewed'].includes(stage.status)) }),
+        navItem('#/experiences', '🗄️', '经验库', { active: hash.startsWith('#/experiences'), badge: expCount || '' })
+      ].join(''), inReview(hash))}
+      ${navGroup('mine', '我的计划', [
+        navItem('#/home', '🗂️', '管理我的计划', { active: hash.startsWith('#/home'), badge: plans.length || '' })
+      ].join(''), inMine(hash))}
+      ${navGroup('assets', '资产（激励系统）', [
+        navItem('#/assets/map', '🗺️', '学习地图', { active: hash.startsWith('#/assets/map'), disabled: !session?.plan }),
+        navItem('#/assets/album', '📷', '相册', { active: hash.startsWith('#/assets/album') })
+      ].join(''), inAssets(hash))}
+    <div class="user-block" id="user-block" title="查看我的主页">
+      <div class="avatar">${esc((currentUser?.nickname || currentUser?.username || '？').slice(0, 1).toUpperCase())}</div>
+      <div class="info">
+        <div class="name">${esc(currentUser?.nickname || currentUser?.username || '')}</div>
+        <div class="id">@${esc(currentUser?.username || '')}</div>
+      </div>
+      <button id="btn-logout" title="退出登录">⎋</button>
+    </div>
+    <div class="sidebar-foot">
+      2026 知乎黑客松 S3 · Demo<br/>
+      AI by DeepSeek · 刘看山形象 © 知乎（Demo 非商用）
+    </div>`;
+
+  // 分组折叠状态同步：chip 文案随开合切换，手动意图记入 navGroupIntent（跨路由保留）
+  sidebar.querySelectorAll('.nav-group-wrap').forEach((d) => {
+    const key = d.dataset.group;
+    d.addEventListener('toggle', () => {
+      const chip = d.querySelector('.nav-toggle-chip');
+      if (chip) chip.textContent = d.open ? '收起' : '展开';
+      navGroupIntent.set(key, d.open);
+    });
+  });
+
+  sidebar.querySelector('#btn-logout').addEventListener('click', logout);
+  // 点头像/昵称/账号区域进入「我的」页（退出按钮除外）
+  sidebar.querySelector('#user-block')?.addEventListener('click', (e) => {
+    if (e.target.closest('#btn-logout')) return;
+    location.hash = '#/me';
+  });
+  // 计划切换器：点选计划即切换活动计划并刷新当前视图
+  sidebar.querySelectorAll('.ps-item').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.planId;
+      if (id === getActivePlanId()) {
+        sidebar.querySelector('.plan-switcher').removeAttribute('open');
+        return;
+      }
+      setActivePlanId(id);
+      const p = plans.find((x) => x.id === id);
+      toast(`已切换到「${p?.title || '计划'}」`, 'ok');
+      sidebar.querySelector('.plan-switcher').removeAttribute('open');
+      await refresh();
+      route();
+    });
+  });
+  bindTheme();
+}
+
+function renderTabbar() {
+  const bar = document.getElementById('tabbar');
+  if (!bar) return;
+  if (!getToken()) {
+    bar.style.display = 'none';
+    return;
+  }
+  const hash = location.hash || '#/home';
+  const tab = (href, icon, label, match) => `
+    <a class="tabbar-item ${match(hash) ? 'active' : ''}" href="${href}">
+      <span class="ticon">${icon}</span><span>${label}</span>
+    </a>`;
+  // 显示与否交给 CSS 媒体查询（仅窄屏显示），避免行内样式在桌面端误显示
+  bar.style.display = '';
+  bar.innerHTML = `
+    ${tab('#/home', '🗂️', '首页', (h) => h.startsWith('#/home'))}
+    ${tab('#/plan', '🗺️', '路径', (h) => ['#/plan', '#/learn', '#/quiz', '#/review', '#/adjust', '#/stages'].some((p) => h.startsWith(p)))}
+    ${tab('#/dashboard', '📊', '看板', (h) => h.startsWith('#/dashboard'))}
+    ${tab('#/me', '👤', '我的', (h) => h.startsWith('#/me') || h.startsWith('#/experiences') || h.startsWith('#/assets'))}`;
+}
+
+async function logout() {
+  try {
+    await authApi.logout();
+  } catch {
+    /* 即使登出接口失败也清除本地凭证 */
+  }
+  setToken('');
+  setActivePlanId('');
+  session = null;
+  plans = [];
+  currentUser = null;
+  toast('已退出登录', 'ok');
+  location.hash = '#/auth';
+}
+
+function bindTheme() {
+  document.getElementById('btn-theme')?.addEventListener('click', () => {
+    toggleTheme();
+    route(); // 重渲染当前视图，图表与编辑器跟随主题
+  });
+}
+
+function navigate(hash) {
+  if (location.hash === hash) route();
+  else location.hash = hash;
+}
+
+async function route() {
+  const hash = location.hash || '#/home';
+  const parts = hash.replace('#/', '').split('/');
+  // 剥离首段里的 query（如 #/auth?zlogin=…）：view 必须只含视图名，
+  // 否则带参回跳（知乎登录回调）会被登录守卫误判为未知视图、把参数整个抹掉
+  const view = (parts[0] || 'home').split('?')[0] || 'home';
+  const arg = parts[1];
+  const main = document.getElementById('main');
+
+  // 登录守卫：未登录一律去登录页；已登录访问 #/auth 则回首页
+  if (!getToken()) {
+    setTutorContext(null);
+    if (view !== 'auth') {
+      location.replace('#/auth');
+      return;
+    }
+    renderAuth();
+    renderSidebar();
+    renderTabbar();
+    return;
+  }
+  if (view === 'auth') {
+    location.replace('#/home');
+    return;
+  }
+
+  // 每次路由都拉取最新状态，避免会话变更后使用旧数据渲染
+  try {
+    await refresh();
+  } catch (err) {
+    console.error('加载状态失败', err);
+  }
+  if (!getToken() || (location.hash || '').startsWith('#/auth')) return;
+  setTutorContext(session);
+  // 新手指南：首次注册 / 登录后自动展示一次（服务端按账号记录，可在「我的」页回看）
+  maybeShowOnboarding(currentUser);
+
+  try {
+    switch (view) {
+      case 'home':
+        renderHome(session, plans, navigate, refresh);
+        break;
+      case 'new-plan':
+        renderPlanNew(navigate);
+        break;
+      case 'clarify':
+        renderClarifyPage(navigate);
+        break;
+      case 'diagnosis':
+        renderDiagnosis(session, navigate);
+        break;
+      case 'plan':
+        // #/plan/edit[/<stageId>] → 可视化编辑计划；其余为路径总览
+        if (arg === 'edit') renderPlanEdit(session, navigate, refresh);
+        else renderPlan(session, navigate, refresh);
+        break;
+      case 'stages':
+        renderStages(session, navigate, refresh);
+        break;
+      case 'learn':
+        renderLearn(session, navigate, refresh, arg);
+        break;
+      case 'quiz':
+        renderQuiz(session, navigate, refresh, arg);
+        break;
+      case 'review':
+        renderReview(session, navigate, refresh, arg);
+        break;
+      case 'experiences':
+        renderExperiences(session);
+        break;
+      case 'dashboard':
+        renderDashboard(session, navigate);
+        break;
+      case 'adjust':
+        // 调整面板已并入「阶段详情」
+        location.replace('#/stages');
+        return;
+      case 'assets':
+        if (arg === 'album') renderAlbum(session);
+        else renderMapPage(session, navigate, refresh);
+        break;
+      case 'me':
+        renderMe(currentUser, session, navigate);
+        break;
+      default:
+        main.innerHTML = '<div class="card chart-empty">页面不存在</div>';
+    }
+  } catch (err) {
+    console.error(err);
+    main.innerHTML = `<div class="card chart-empty">页面渲染出错：${esc(err.message)}</div>`;
+  }
+  renderSidebar();
+  renderTabbar();
+}
+
+async function boot() {
+  initTheme();
+  initTutor();
+  if (!getToken() && !location.hash) location.replace('#/auth');
+  window.addEventListener('hashchange', route);
+  await route();
+}
+
+boot();
