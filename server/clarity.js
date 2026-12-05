@@ -9,6 +9,8 @@ import { chatJSON } from './deepseek.js';
 import { clarityScorePrompt } from './prompts.js';
 
 const gateEnabled = () => !['0', 'false', 'off'].includes(String(process.env.CLARITY_GATE ?? '').toLowerCase());
+// 内容合规门：医疗/金融/学前教育类目标禁止建档（比赛内容安全要求），关键词快筛 + M1 LLM 双层
+const complianceEnabled = () => !['0', 'false', 'off'].includes(String(process.env.GOAL_COMPLIANCE_GATE ?? '').toLowerCase());
 const M1_TIMEOUT_MS = () => Number(process.env.CLARITY_M1_TIMEOUT_MS) || 8000;
 const READINESS_T = () => Number(process.env.READINESS_T) || 55;
 
@@ -38,6 +40,43 @@ const HEDGES = [
 // 否定线索：命中领域词前后 6 字窗口内出现即视为"该领域被否定"
 const NEG_CUES = ['不想', '不考虑', '不学', '没兴趣', '没意思', '无感', '讨厌', '排斥', '放弃', '算了', '别提', '不碰'];
 const POST_NEG_RE = /我放弃了|就算了|不学了|没意思|是浮云/;
+
+/* ---------------- 禁建类目词表（内容合规：医疗 / 金融投资 / 学前教育） ----------------
+   只收高置信度词，宁缺勿滥防误伤；M1（LLM）负责兜住换说法绕词表的情况 */
+const BLOCKED_TERMS = {
+  medical: [
+    '医学', '医疗', '临床', '护理学', '护士', '执业医师', '药师', '药学', '用药', '处方', '问诊',
+    '中医', '针灸', '口腔医学', '牙医', '外科', '内科', '妇产科', '解剖', '药理', '病理', '医学影像',
+    '检验医学', '急救', '心肺复苏', '康复治疗', '体检报告', '看病', '就医', '把脉', '中药', '西药'
+  ],
+  finance: [
+    '股票', '炒股', '股市', 'K线', 'k线', '期货', '期权', '外汇', '融资融券', '加密货币', '数字货币',
+    '比特币', '炒币', '基金定投', '基金', '理财', '投资策略', '证券', '债券', '涨停', '跌停', '盘面',
+    '短线交易', '波段操作', '量化交易', '年化收益', '理财产品', 'P2P', '放贷', '信用卡套现'
+  ],
+  preschool: [
+    '学前教育', '幼儿园', '幼师', '幼教', '早教', '托育', '亲子教育', '亲子课', '蒙台梭利', '蒙特梭利',
+    '感统训练', '幼小衔接', '保育员', '儿童教育', '育儿课程'
+  ]
+};
+
+// 禁建探测：与 probeText 同款否定窗口（"不想学金融"不误拦）
+export function probeBlocked(text) {
+  const t = String(text || '');
+  for (const [category, list] of Object.entries(BLOCKED_TERMS)) {
+    for (const term of list) {
+      let idx = t.indexOf(term);
+      while (idx >= 0) {
+        const before = t.slice(Math.max(0, idx - 6), idx);
+        const after = t.slice(idx + term.length, idx + term.length + 6);
+        const negated = NEG_CUES.some((c) => before.includes(c)) || POST_NEG_RE.test(after);
+        if (!negated) return { category, term };
+        idx = t.indexOf(term, idx + term.length);
+      }
+    }
+  }
+  return null;
+}
 
 /* ---------------- M2 规则探测 ---------------- */
 export function probeText(text) {
@@ -94,6 +133,14 @@ export async function gateGoal(text, userId = '') {
   const goal = String(text || '').trim();
   if (!gateEnabled()) return { band: 'diagnose', d1: null, passthrough: true, source: 'off' };
 
+  // 内容合规门（关键词快筛）：禁建类目直接拦截，不烧 LLM、不走澄清
+  if (complianceEnabled()) {
+    const blocked = probeBlocked(goal);
+    if (blocked) {
+      return { band: 'blocked', category: blocked.category, hit: blocked.term, probe: probeText(goal), source: 'compliance-keyword' };
+    }
+  }
+
   // M2 短路：一眼假的输入不烧 LLM
   const probe = probeText(goal);
   if (isObviousVague(probe)) {
@@ -120,6 +167,11 @@ export async function gateGoal(text, userId = '') {
       D5: clampDim(src.D5)
     };
     evidence = String(out?.evidence || '').slice(0, 80);
+    // 内容合规门（LLM 权威层）：换说法绕过词表的禁建类目在这里接住
+    if (complianceEnabled() && out?.blocked === true) {
+      const category = ['medical', 'finance', 'preschool'].includes(out.category) ? out.category : 'other';
+      return { band: 'blocked', category, dims, probe, source: 'm1-compliance', degraded, evidence };
+    }
   } catch (err) {
     // 降级（评审 §3.4）：M1 不可用时按 M2 信号保守分档并如实标记 degraded
     degraded = true;

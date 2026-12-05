@@ -1,6 +1,6 @@
 // 澄清与微诊断：日常生活语境下的自然聊天（SSE 流式）+ 流式规划面板
 import { api, streamApi } from '../api.js';
-import { el, esc, toast, multiline, showOverlay, hideOverlay, kanshan } from '../ui.js';
+import { el, esc, toast, multiline, showOverlay, hideOverlay, kanshan, isCoarse } from '../ui.js';
 
 export function renderDiagnosis(session, navigate) {
   const main = document.getElementById('main');
@@ -179,7 +179,7 @@ export function renderDiagnosis(session, navigate) {
           } else {
             input.disabled = false;
             sendBtn.disabled = false;
-            input.focus();
+            if (!isCoarse()) input.focus(); // 触屏不自动弹键盘，遮挡首屏
           }
         } else if (ev.type === 'subdirections') {
           renderSubChips(ev.subDirections);
@@ -199,7 +199,8 @@ export function renderDiagnosis(session, navigate) {
 
   sendBtn.addEventListener('click', send);
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    // 触屏：Enter 保持默认换行（软键盘回车即换行意图），发送只走按钮；桌面仍 Enter 即发
+    if (e.key === 'Enter' && !e.shiftKey && !isCoarse()) {
       e.preventDefault();
       send();
     }
@@ -231,5 +232,5 @@ export function renderDiagnosis(session, navigate) {
   }
 
   main.appendChild(page);
-  if (session.status === 'diagnosing') input.focus();
+  if (session.status === 'diagnosing' && !isCoarse()) input.focus(); // 触屏不自动弹键盘
 }

@@ -1,6 +1,6 @@
 // 三种路径可视化：鱼骨图（手绘 SVG）/ 掌握度热力图（ECharts）/ 甘特图（ECharts custom）
 // 全部随深色模式切换配色
-import { masteryColor, avgMastery, esc, chartPalette } from './ui.js';
+import { masteryColor, avgMastery, esc, chartPalette, isCoarse } from './ui.js';
 
 const activeRenders = new Set();
 
@@ -128,7 +128,7 @@ export function renderFishbone(container, plan) {
         <span><span class="sw" style="background:#ff9f1c"></span>起步（30~60%）</span>
         <span><span class="sw" style="background:#2fb26a"></span>基本掌握（60~85%）</span>
         <span><span class="sw" style="background:#00b578"></span>熟练（≥85%）</span>
-        <span style="color:var(--ink-3)">悬停知识点可查看详情</span>
+        <span style="color:var(--ink-3)">${isCoarse() ? '长按知识点可查看详情' : '悬停知识点可查看详情'}</span>
       </div>`;
     container.style.height = 'auto';
     container.innerHTML = svg;
@@ -169,6 +169,8 @@ export function renderHeatmap(container, plan) {
   trackRender(container, () => {
     const pal = chartPalette();
     const stages = plan.stages;
+    // 窄容器（手机）：压缩左侧阶段名占位、缩小字号，给绘图区留出可用宽度
+    const narrow = (container.clientWidth || 0) < 480;
     const maxCols = Math.max(...stages.map((s) => s.topics.length));
     const data = [];
     stages.forEach((stage, row) => {
@@ -192,7 +194,7 @@ export function renderHeatmap(container, plan) {
             return `<b>${esc(topic.name)}</b><br/>阶段：${esc(stage.name)}<br/>掌握度：${topic.mastery}% · 建议 ${topic.hours} 小时`;
           }
         }),
-        grid: { left: 150, right: 40, top: 40, bottom: 60 },
+        grid: { left: narrow ? 96 : 150, right: 40, top: 40, bottom: 60 },
         // 双向触控缩放（知识点 × 阶段）
         dataZoom: [
           { type: 'inside', xAxisIndex: 0, yAxisIndex: 0, zoomOnMouseWheel: true, moveOnMouseMove: true }
@@ -207,10 +209,10 @@ export function renderHeatmap(container, plan) {
         },
         yAxis: {
           type: 'category',
-          data: stages.map((s) => (s.name.length > 9 ? `${s.name.slice(0, 9)}…` : s.name)),
+          data: stages.map((s) => (s.name.length > (narrow ? 6 : 9) ? `${s.name.slice(0, narrow ? 6 : 9)}…` : s.name)),
           axisTick: { show: false },
           axisLine: { lineStyle: { color: pal.line } },
-          axisLabel: { color: pal.ink, fontWeight: 600, fontSize: 12 }
+          axisLabel: { color: pal.ink, fontWeight: 600, fontSize: narrow ? 10.5 : 12 }
         },
         visualMap: {
           min: 0,
@@ -227,7 +229,7 @@ export function renderHeatmap(container, plan) {
           {
             type: 'heatmap',
             data,
-            label: { show: true, formatter: (p) => `${p.value[2]}%`, fontSize: 12, fontWeight: 700 },
+            label: { show: true, formatter: (p) => `${p.value[2]}%`, fontSize: narrow ? 10 : 12, fontWeight: 700 },
             itemStyle: { borderColor: pal.card, borderWidth: 3, borderRadius: 6 },
             emphasis: { itemStyle: { shadowBlur: 8, shadowColor: 'rgba(0,0,0,0.25)' } }
           }
@@ -243,6 +245,8 @@ export function renderHeatmap(container, plan) {
 export function renderGantt(container, plan) {
   trackRender(container, () => {
     const pal = chartPalette();
+    // 窄容器（手机）：压缩左右留白、加高 slider 便于手指拖动
+    const narrow = (container.clientWidth || 0) < 480;
     const stages = [...plan.stages].sort((a, b) => (a.start < b.start ? -1 : 1));
     const day = 86400000;
     const startMs = Math.min(...stages.map((s) => +new Date(s.start)));
@@ -264,11 +268,11 @@ export function renderGantt(container, plan) {
             return `<b>${esc(s.name)}</b><br/>${s.start} ~ ${s.end}（${s.weeks} 周）<br/>平均掌握度 ${avgMastery(s)}%<br/><span style="font-size:11px;color:${pal.ink2}">知识点：${topics}</span>`;
           }
         }),
-        grid: { left: 150, right: 60, top: 46, bottom: 76 },
+        grid: { left: narrow ? 96 : 150, right: narrow ? 30 : 60, top: 46, bottom: narrow ? 84 : 76 },
         // 触控/滚轮缩放时间轴（dataZoom）
         dataZoom: [
           { type: 'inside', xAxisIndex: 0, zoomOnMouseWheel: true, moveOnMouseMove: true, moveOnMouseWheel: true },
-          { type: 'slider', xAxisIndex: 0, height: 18, bottom: 10, fillerColor: 'rgba(0,102,255,0.14)', borderColor: pal.line, textStyle: { color: pal.ink3 } }
+          { type: 'slider', xAxisIndex: 0, height: narrow ? 26 : 18, bottom: 10, fillerColor: 'rgba(0,102,255,0.14)', borderColor: pal.line, textStyle: { color: pal.ink3 } }
         ],
         xAxis: {
           type: 'time',
@@ -279,11 +283,11 @@ export function renderGantt(container, plan) {
         },
         yAxis: {
           type: 'category',
-          data: stages.map((s) => (s.name.length > 9 ? `${s.name.slice(0, 9)}…` : s.name)),
+          data: stages.map((s) => (s.name.length > (narrow ? 6 : 9) ? `${s.name.slice(0, narrow ? 6 : 9)}…` : s.name)),
           inverse: true,
           axisTick: { show: false },
           axisLine: { show: false },
-          axisLabel: { color: pal.ink, fontWeight: 600, fontSize: 12 }
+          axisLabel: { color: pal.ink, fontWeight: 600, fontSize: narrow ? 10.5 : 12 }
         },
         series: [
           {

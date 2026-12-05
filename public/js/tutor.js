@@ -3,7 +3,7 @@
 // 改计划——学生说想怎么改，看山先聊清楚再给「建议这样改」卡片，学生点「应用修改」才落库（/plan/changes）。
 // 对话历史仅保留最近 12 条。
 import { api, streamApi, getToken } from './api.js';
-import { el, esc, toast, kanshan } from './ui.js';
+import { el, esc, toast, kanshan, isCoarse } from './ui.js';
 
 let context = { planTitle: '', goalText: '', stageName: '', topics: [], todos: [], outline: [] };
 let history = []; // {role, content}
@@ -64,7 +64,7 @@ export function openTutor(prefill = '') {
   panel.classList.add('open');
   const input = panel.querySelector('#tutor-input');
   if (prefill) input.value = prefill;
-  input.focus();
+  if (!isCoarse()) input.focus(); // 触屏不自动弹键盘，先让人看到面板内容
 }
 
 export function initTutor() {
@@ -91,7 +91,7 @@ export function initTutor() {
         </div>
       </div>
       <div class="chat-input">
-        <textarea id="tutor-input" placeholder="比如：「loc 和 iloc 有什么区别？」「找找知乎上循环入门的资料」（Enter 发送）"></textarea>
+        <textarea id="tutor-input" placeholder="比如：「loc 和 iloc 有什么区别？」「找找知乎上循环入门的资料」${isCoarse() ? '' : '（Enter 发送）'}"></textarea>
         <button class="btn btn-primary" id="tutor-send">发送</button>
       </div>
     </div>`);
@@ -105,7 +105,7 @@ export function initTutor() {
 
   const toggle = () => {
     panel.classList.toggle('open');
-    if (panel.classList.contains('open')) input.focus();
+    if (panel.classList.contains('open') && !isCoarse()) input.focus(); // 触屏不自动弹键盘
   };
   fab.addEventListener('click', toggle);
   panel.querySelector('.tutor-close').addEventListener('click', () => panel.classList.remove('open'));
@@ -267,13 +267,14 @@ export function initTutor() {
       busy = false;
       sendBtn.disabled = false;
       input.disabled = false;
-      input.focus();
+      if (!isCoarse()) input.focus(); // 触屏不自动弹键盘
     }
   }
 
   sendBtn.addEventListener('click', send);
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    // 触屏：Enter 保持默认换行（软键盘回车即换行意图），发送只走按钮；桌面仍 Enter 即发
+    if (e.key === 'Enter' && !e.shiftKey && !isCoarse()) {
       e.preventDefault();
       send();
     }

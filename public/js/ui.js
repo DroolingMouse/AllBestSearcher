@@ -216,6 +216,11 @@ export function debounce(fn, ms = 250) {
   };
 }
 
+// 触屏环境判断（以手指为主要输入方式）：用于跳过进页自动弹键盘、Enter 改换行、提示文案触屏化等
+export function isCoarse() {
+  return window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false;
+}
+
 /* ---------------- 知乎开放平台资源渲染（搜索集成共用） ---------------- */
 
 const ZHIHU_STATUS_TEXT = {

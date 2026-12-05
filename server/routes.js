@@ -15,6 +15,7 @@ import {
   getFlag as dbGetFlag,
   setFlag as dbSetFlag,
   setUserOpenId as dbSetUserOpenId,
+  setUserAvatar as dbSetUserAvatar,
   getFlagByKey as dbGetFlagByKey,
   listAlbumPhotos,
   insertAlbumPhoto,
@@ -94,7 +95,7 @@ import { gateGoal } from './clarity.js';
 import { clarifyInit, clarifyNext, clearClarify, genSubDirections } from './clarify.js';
 import { ensureSamplePlan } from './sample-plan.js';
 import { subDirectionsPrompt } from './prompts.js';
-import { aiBudgetCheck, isLoginLocked, recordLoginFail, limit } from './rate-limit.js';
+import { aiBudgetCheck, isLoginLocked, recordLoginFail, limit, guestBudgetSnapshot } from './rate-limit.js';
 
 // 会触发 LLM 调用的路由清单：统一纳入「每用户每分钟限速 + 每日预算」防护，
 // 防止公网环境下 DeepSeek 余额被刷爆（Clarify 的 24 次/日独立预算在此之上叠加生效）。
@@ -110,14 +111,40 @@ const AI_PATHS = new Set([
   '/notes/organize', '/notes/gaps',
   '/tutor/ask/stream',
   '/plan/route', '/plan/travel',
-  '/inspire'
+  '/inspire',
+  // 间接消耗外部额度的端点一并纳入（知乎搜索额度 / 指纹归纳 LLM），游客紧预算同样生效
+  '/zhihu/related', '/plan/map-station',
+  '/me/fingerprint'
 ]);
 
 const router = Router();
 
+/* ---------------- 免登录体验（游客模式） ----------------
+   评委/路演场景不该被"注册"挡住：一次点击即建一个隔离的游客账号并注入示例计划。
+   - 数据隔离：每个游客是独立 user + 独立 plan，互相改不坏（比共享 demo 账号安全）；
+   - 配额隔离：游客走更紧的 AI 预算，避免刷爆 DeepSeek 余额；
+   - 可升级：游客在「我的」页仍可绑知乎 OAuth，绑上就是正式账号；
+   - 可清理：用户名统一 guest_ 前缀，按前缀即可批量清理（见 README）。 */
+const GUEST_PREFIX = 'guest_';
+const isGuestUser = (user) => String(user?.username || '').startsWith(GUEST_PREFIX);
+
+// 游客专用 AI 预算：比正式账号更紧（正式账号 AI_DAILY_BUDGET 默认 300）
+function guestAiBudget(userId) {
+  const perMin = limit(`gai:m:${userId}`, Number(process.env.GUEST_AI_PER_MIN) || 6, 60 * 1000);
+  if (!perMin.allowed) return { allowed: false, retryAfterSec: perMin.retryAfterSec, reason: 'fast' };
+  const dayMs = 24 * 60 * 60 * 1000;
+  const daily = limit(
+    `gai:d:${userId}:${Math.floor(Date.now() / dayMs)}`,
+    Number(process.env.GUEST_AI_DAILY) || 40,
+    dayMs
+  );
+  if (!daily.allowed) return { allowed: false, retryAfterSec: daily.retryAfterSec, reason: 'daily' };
+  return { allowed: true, retryAfterSec: 0 };
+}
+
 /* ---------------- 鉴权与活动计划解析 ---------------- */
 
-const PUBLIC_PATHS = new Set(['/auth/register', '/auth/login']);
+const PUBLIC_PATHS = new Set(['/auth/register', '/auth/login', '/auth/guest']);
 // OAuth 回调是知乎服务器 → 浏览器 → 本服务的重定向，不带 Bearer 头：
 // 放行到回调路由，身份由路由内通过 state 签名 cookie 反查。
 // 两个路径等价（共享同一 handler）：/zhihu/oauth/callback 是本应用规范路径，
@@ -139,6 +166,17 @@ router.use((req, res, next) => {
       return res.status(429).json({ error: `注册过于频繁，请约 ${Math.max(1, Math.ceil(r.retryAfterSec / 60))} 分钟后再试` });
     }
   }
+  // 免登录体验入口：同样按 IP 限（防脚本批量造游客），并留一个全局每日上限保护数据库体积
+  if (req.path === '/auth/guest') {
+    const perIp = limit(`guest:${req.ip}`, Number(process.env.GUEST_PER_HOUR) || 30, 3600 * 1000);
+    if (!perIp.allowed) {
+      return res.status(429).json({ error: `体验名额有点挤，请约 ${Math.max(1, Math.ceil(perIp.retryAfterSec / 60))} 分钟后再试，或直接用知乎/账号登录` });
+    }
+    const global = limit('guest:all', Number(process.env.GUEST_DAILY_MAX) || 800, 24 * 3600 * 1000);
+    if (!global.allowed) {
+      return res.status(429).json({ error: '今日免登录体验名额已用完，请用知乎账号登录或注册（同样自带完整示例计划）' });
+    }
+  }
   if (req.path === '/auth/login') {
     const lock = isLoginLocked(req.ip, String(req.body?.username || ''));
     if (lock.locked) {
@@ -152,11 +190,14 @@ router.use((req, res, next) => {
   // ② 已登录用户的全局 AI 调用防护（突发限速 + 每日预算）：公网部署下防 DeepSeek 余额被刷爆
   const user = resolveToken(extractToken(req));
   if (user && AI_PATHS.has(req.path)) {
-    const budget = aiBudgetCheck(user.id);
+    const guest = isGuestUser(user);
+    const budget = guest ? guestAiBudget(user.id) : aiBudgetCheck(user.id);
     if (!budget.allowed) {
       const msg = budget.reason === 'fast'
         ? '操作太快啦，休息几秒再试'
-        : '今天的体验额度已用完，明天再来继续（新建计划不受影响）';
+        : guest
+          ? '体验模式的 AI 次数用完了，注册一个账号就能继续（数据各自独立）'
+          : '今天的体验额度已用完，明天再来继续（新建计划不受影响）';
       return res.status(429).json({ error: msg });
     }
   }
@@ -424,6 +465,28 @@ router.post('/auth/register', (req, res) => {
   res.json({ token, user: publicUser(user) });
 });
 
+// 免登录体验：即时创建一个隔离的游客账号（随机用户名 + 随机密码）并注入示例计划。
+// 刻意不复用 demo 账号：共享账号会被上一位评委的编辑污染，游客各自独立才"打开即成品"。
+router.post('/auth/guest', (req, res) => {
+  const username = `${GUEST_PREFIX}${crypto.randomBytes(4).toString('hex')}`;
+  const user = createUser({
+    username,
+    password: crypto.randomBytes(24).toString('hex'),
+    nickname: '体验用户'
+  });
+  ensureSamplePlan(user.id);
+  // 游客跳过六步新手指南：评委/路演的第一诉求是「最快看到成品」，引导可在「我的」页回看
+  dbSetFlag(user.id, 'onboarded', '1');
+  const token = issueToken(user.id);
+  console.log(`[guest] 新建免登录体验账号 ${username}`);
+  res.json({
+    token,
+    user: publicUser(user),
+    guest: true,
+    note: '体验账号的数据独立保存；绑定知乎账号或注册正式账号后可长期使用'
+  });
+});
+
 router.post('/auth/login', (req, res) => {
   const { username, password } = req.body || {};
   const user = findUserByUsername(String(username || ''));
@@ -443,6 +506,12 @@ router.post('/auth/logout', (req, res) => {
 
 router.get('/auth/me', (req, res) => {
   res.json({ user: publicUser(req.user) });
+});
+
+// 游客 AI 体验额度查询（只读现有计数桶，不消耗额度）：体验横幅 / 悬浮球展示剩余次数用
+router.get('/auth/guest-budget', (req, res) => {
+  if (!isGuestUser(req.user)) return res.json({ guest: false });
+  res.json({ guest: true, ...guestBudgetSnapshot(req.user.id) });
 });
 
 /* ---------------- 计划列表 / 状态 ---------------- */
@@ -492,6 +561,15 @@ router.post('/me/onboarding', (req, res) => {
   res.json({ ok: true });
 });
 
+// 禁建类目的用户文案（内容合规门）：按 category 区分，看山语气
+const BLOCKED_MESSAGES = {
+  medical: '医学健康领域的专业内容涉及诊疗与用药安全，看山暂时不能帮你规划这类学习路径，换个方向我们再出发～',
+  finance: '金融投资类目标涉及资金与合规风险，看山暂时不能帮你规划，想学财务、数据分析这些技能可以换个方向～',
+  preschool: '学前教育涉及低龄儿童的成长与安全，看山暂时不能帮你规划这类内容，换个方向我们再出发～',
+  other: '这个方向暂不支持建档，换个学习目标我们再出发～'
+};
+const blockedMessage = (category) => BLOCKED_MESSAGES[category] || BLOCKED_MESSAGES.other;
+
 // 创建新计划（生成诊断开场白）
 router.post('/plans', async (req, res, next) => {
   try {
@@ -503,6 +581,11 @@ router.post('/plans', async (req, res, next) => {
       clarifyInit(req.user.id, String(goal).trim());
       console.warn(`[clarity] 目标过模糊（D1=0，source=${gate.source}），转入方向澄清层`);
       return res.json({ band: 'clarify', message: '方向有点模糊，先和看山把它聊清楚' });
+    }
+    // 内容合规门：禁建类目（医疗/金融/学前教育）一律不建档
+    if (gate.band === 'blocked') {
+      console.warn(`[compliance] 禁建类目目标被拦截（category=${gate.category}，source=${gate.source}）`);
+      return res.json({ band: 'blocked', message: blockedMessage(gate.category) });
     }
     const session = {
       id: `p${Date.now()}${crypto.randomBytes(2).toString('hex')}`,
@@ -570,7 +653,10 @@ router.post('/plans/gate', async (req, res, next) => {
       band: gate.band,
       d1: gate.d1,
       readiness: gate.readiness ?? null,
-      degraded: Boolean(gate.degraded)
+      degraded: Boolean(gate.degraded),
+      // 禁建类目透传类别与文案，前端 Step1 即时拦截
+      category: gate.category ?? null,
+      message: gate.band === 'blocked' ? blockedMessage(gate.category) : undefined
     });
   } catch (err) {
     next(err);
@@ -1356,7 +1442,8 @@ router.post('/quiz/swap', async (req, res, next) => {
   }
 });
 
-// AI 推荐考评配置：按阶段掌握度分布与目标类型
+// AI 推荐考评配置：按阶段掌握度分布与目标类型（理论→AI出题，实践→以答代考）。
+// 结果落库到 stage.assessRec：首屏模式选择直接秒出推荐，同一阶段不重复烧 LLM（面板「重新推荐」可刷新）。
 router.post('/quiz/recommend-config', async (req, res, next) => {
   try {
     const session = req.session;
@@ -1369,11 +1456,20 @@ router.post('/quiz/recommend-config', async (req, res, next) => {
       temperature: 0.4,
       timeoutMs: 60000
     });
+    let mode = ['questions', 'chat', 'real'].includes(out.mode) ? out.mode : 'questions';
+    // 以答代考依赖知乎开放平台：未配置密钥时降级为 AI 出题
+    if (mode === 'real' && !isZhihuConfigured()) mode = 'questions';
+    const kind = out.kind === 'practice' ? 'practice' : out.kind === 'theory' ? 'theory' : null;
+    const reason = String(out.reason || '').slice(0, 200);
+    // 落库缓存（adjust/编辑均原地改 stage，不会丢；重推刷新 at 即可）
+    stage.assessRec = { mode, kind, reason, at: now() };
+    dbSavePlan(session);
     res.json({
-      mode: ['questions', 'chat', 'real'].includes(out.mode) ? out.mode : 'questions',
+      mode,
+      kind,
       config: normalizeConfig(out.types),
       strictness: STRICT_NAMES.includes(out.strictness) ? out.strictness : '适中',
-      reason: String(out.reason || '').slice(0, 200)
+      reason
     });
   } catch (err) {
     next(err);
@@ -2486,6 +2582,7 @@ async function oauthCallbackHandler(req, res, next) {
       }
       bindZhihuIdentity(user.id, profile.identity);
       if (profile.uid) dbSetUserOpenId(user.id, profile.uid);
+      if (profile.avatarUrl) dbSetUserAvatar(user.id, profile.avatarUrl); // 知乎头像随登录刷新
       // 指纹归纳：失败不阻塞登录（登录优先，指纹可后补/手工录入）；素材包同步留存供 Clarify 引用
       let fp = null;
       try {
@@ -2524,6 +2621,7 @@ async function oauthCallbackHandler(req, res, next) {
     const profile = await fetchOAuthUserProfile(tokenInfo.accessToken).catch(() => null);
     if (profile) {
       if (profile.uid) dbSetUserOpenId(req.user.id, profile.uid);
+      if (profile.avatarUrl) dbSetUserAvatar(req.user.id, profile.avatarUrl); // 知乎头像随授权刷新
       const owner = findUserByIdentity(profile.identity);
       if (!owner) {
         bindZhihuIdentity(req.user.id, profile.identity);

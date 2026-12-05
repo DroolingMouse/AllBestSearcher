@@ -38,6 +38,13 @@ function pruneBuckets(now, windowMs) {
   }
 }
 
+// 只读探测窗口桶（不消耗额度）：体验额度展示用
+function peekWindow(key, windowMs) {
+  const b = buckets.get(key);
+  if (!b || Date.now() - b.start >= windowMs) return 0;
+  return b.count;
+}
+
 /* ---------------- 对外接口 ---------------- */
 // 通用窗口限流；master 开关关闭时永远放行
 export function limit(key, limit, windowMs) {
@@ -81,6 +88,22 @@ export function aiBudgetCheck(userId) {
     return { allowed: false, retryAfterSec: daily.retryAfterSec, reason: 'daily' };
   }
   return { allowed: true, retryAfterSec: 0, daily: daily.remaining, dailyLimit: LIMITS.aiDaily() };
+}
+
+// 游客 AI 体验额度快照：只读现有 gai:m / gai:d 窗口桶，供横幅与悬浮球展示剩余次数（不写入计数）
+export function guestBudgetSnapshot(userId) {
+  const dayMs = 24 * 60 * 60 * 1000;
+  const perMinLimit = Number(process.env.GUEST_AI_PER_MIN) || 6;
+  const dailyLimit = Number(process.env.GUEST_AI_DAILY) || 40;
+  const perMinUsed = peekWindow(`gai:m:${userId}`, 60 * 1000);
+  const dailyUsed = peekWindow(`gai:d:${userId}:${Math.floor(Date.now() / dayMs)}`, dayMs);
+  return {
+    perMinLimit,
+    dailyLimit,
+    perMinRemaining: Math.max(0, perMinLimit - perMinUsed),
+    dailyUsed,
+    dailyRemaining: Math.max(0, dailyLimit - dailyUsed)
+  };
 }
 
 function str(v) {

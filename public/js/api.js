@@ -121,6 +121,7 @@ export const api = {
   detectGaps: (stageId) => request('/notes/gaps', { method: 'POST', body: { stageId } }),
   zhihuRelated: (stageId) => request('/zhihu/related', { method: 'POST', body: { stageId } }),
   zhihuQuota: () => request('/zhihu/quota'),
+  guestBudget: () => request('/auth/guest-budget'),
   quizStart: (stageId, mode, extra = {}) => request('/quiz/start', { method: 'POST', body: { stageId, mode, ...extra } }),
   quizSwap: (stageId, qid) => request('/quiz/swap', { method: 'POST', body: { stageId, ...(qid ? { qid } : {}) } }),
   quizRecommendConfig: (stageId) => request('/quiz/recommend-config', { method: 'POST', body: { stageId } }),
@@ -162,6 +163,8 @@ export const api = {
 };
 
 export const authApi = {
+  // 免登录体验：服务端即时建一个隔离的游客账号并注入示例计划（评审/路演用，无需注册）
+  guest: () => request('/auth/guest', { method: 'POST', body: {} }),
   register: (body) => request('/auth/register', { method: 'POST', body }),
   login: (body) => request('/auth/login', { method: 'POST', body }),
   logout: () => request('/auth/logout', { method: 'POST' }),

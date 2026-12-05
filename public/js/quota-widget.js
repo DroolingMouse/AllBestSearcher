@@ -1,12 +1,24 @@
 // 知乎开放平台额度悬浮窗：右下角可收缩悬浮球/面板，展开状态记忆（localStorage）
-// 查询本身不消耗业务额度；60s 模块级缓存，跨路由切换不重复请求；未登录时整体隐藏
+// 展示项目在用的全部开放平台额度组（搜索两族/问题发现/热榜/知乎直答）；
+// 查询本身不消耗业务额度；60s 模块级缓存，跨路由切换不重复请求；未登录时整体隐藏；
+// 游客登录态时面板顶部额外展示「AI 体验额度」（/auth/guest-budget，只读计数桶）
 import { api, getToken } from './api.js';
 import { esc } from './ui.js';
 
 const OPEN_KEY = 'zhidao_qfw_open';
 let cache = { at: 0, data: null };
+let guestCache = { at: 0, data: null };
 let visible = false;
 let root = null;
+
+// apiId → 中文名兜底：额度接口 APIName 缺失时不裸显英文 ID
+const API_ID_NAMES = {
+  zhihu_search: '知乎站内搜索',
+  global_search: '全网搜索',
+  question_discovery: '问题发现（真题/回答摘要）',
+  hot_list: '热榜灵感',
+  zhida_openai: '知乎直答（第二裁判）'
+};
 
 function isOpen() {
   try {
@@ -29,7 +41,7 @@ function ensureDom() {
   root = document.createElement('div');
   root.className = 'qfw';
   root.innerHTML = `
-    <button class="qfw-fab" id="qfw-fab" title="知乎开放平台搜索额度">
+    <button class="qfw-fab" id="qfw-fab" title="知乎开放平台额度">
       <span class="qfw-dot" id="qfw-dot"></span>🌐<span class="qfw-fab-txt">额度</span>
     </button>
     <div class="qfw-panel" id="qfw-panel">
@@ -81,46 +93,77 @@ async function load(force) {
   const body = root?.querySelector('#qfw-body');
   if (!body) return;
   if (!force && cache.data && Date.now() - cache.at < 60000) {
-    renderBody(cache.data);
+    renderBody(cache.data, await loadGuestBudget(false));
     return;
   }
   body.innerHTML = '<div class="qp-note">额度查询中…</div>';
   try {
     const out = await api.zhihuQuota();
     cache = { at: Date.now(), data: out };
-    renderBody(out);
+    renderBody(out, await loadGuestBudget(force));
   } catch {
     body.innerHTML = '<div class="qp-note">额度查询失败，点 ⟳ 重试</div>';
   }
 }
 
-function renderBody(out) {
+// 游客 AI 体验额度（30s 缓存）；正式账号返回 {guest:false}，不展示
+async function loadGuestBudget(force) {
+  try {
+    if (!force && guestCache.data && Date.now() - guestCache.at < 30000) return guestCache.data;
+    const data = await api.guestBudget();
+    guestCache = { at: Date.now(), data };
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+function renderBody(out, guestBudget) {
   const body = root?.querySelector('#qfw-body');
   if (!body) return;
+  // 游客体验额度小节（放最上：这是游客最该先看到的限制）
+  const guestHtml =
+    guestBudget && guestBudget.guest
+      ? `<div class="qp-item qp-guest">
+           <div class="qp-name"><span>🚀 AI 体验额度（今日）</span><span>${guestBudget.dailyRemaining}/${guestBudget.dailyLimit}</span></div>
+           <div class="qp-bar"><i style="width:${guestBudget.dailyLimit > 0 ? Math.max(0, Math.min(100, (guestBudget.dailyRemaining / guestBudget.dailyLimit) * 100)) : 0}%;background:${guestBudget.dailyRemaining > 0 ? 'var(--primary)' : 'var(--red)'};"></i></div>
+         </div>`
+      : '';
   if (!out?.configured) {
-    body.innerHTML = '<div class="qp-note">⚠️ 未接入知乎开放平台</div>';
+    body.innerHTML = `${guestHtml}<div class="qp-note">⚠️ 未接入知乎开放平台</div>`;
     setDot(0);
     return;
   }
   if (!Array.isArray(out.items) || !out.items.length) {
-    body.innerHTML = '<div class="qp-note">额度信息暂不可用，点 ⟳ 重试</div>';
+    body.innerHTML = `${guestHtml}<div class="qp-note">额度信息暂不可用，点 ⟳ 重试</div>`;
     return;
   }
   let worst = 100;
-  body.innerHTML = out.items
+  const rows = out.items
     .map((q) => {
       const total = Number(q.total) || 0;
       const remaining = Number(q.remaining) || 0;
-      const ratio = total > 0 ? Math.max(0, Math.min(100, (remaining / total) * 100)) : 0;
-      worst = Math.min(worst, ratio);
+      const hasNum = q.total != null && q.remaining != null;
+      const ratio = hasNum && total > 0 ? Math.max(0, Math.min(100, (remaining / total) * 100)) : null;
+      if (ratio != null) worst = Math.min(worst, ratio);
+      const name = q.apiName || API_ID_NAMES[q.apiId] || q.apiId || '额度';
+      if (!hasNum) {
+        // 无额度口径的能力（如接口未返回直答组）：如实标注，不硬编数字、不影响圆点颜色
+        return `<div class="qp-item"><div class="qp-name"><span>${esc(name)}</span><span>按需触发</span></div></div>`;
+      }
       const color = ratio > 30 ? 'var(--green)' : ratio > 10 ? 'var(--amber)' : 'var(--red)';
       return `
         <div class="qp-item">
-          <div class="qp-name"><span>${esc(q.apiName || q.apiId || '搜索额度')}</span><span>${remaining}/${total}</span></div>
+          <div class="qp-name"><span>${esc(name)}</span><span>${remaining}/${total}</span></div>
           <div class="qp-bar"><i style="width:${ratio}%;background:${color};"></i></div>
         </div>`;
     })
     .join('');
+  // 直答若接口未返回，补一行如实标注（仅边缘判分触发，消耗极低）
+  const zhidaLine = out.items.some((q) => q.apiId === 'zhida_openai')
+    ? ''
+    : `<div class="qp-note" style="margin-top:6px;">💡 知乎直答（第二裁判）仅边缘判分时触发，未返回额度口径</div>`;
+  body.innerHTML = `${guestHtml}${rows}${zhidaLine}<div class="qp-note" style="margin-top:6px;">OAuth 登录 / 知识指纹：独立口径，不占开放平台额度</div>`;
   setDot(worst);
 }
 
