@@ -72,7 +72,7 @@ export function renderHome(session, plans, navigate, refresh) {
           </div>
           <button class="btn btn-primary btn-lg btn-block" id="btn-inspire">🔥 从知乎热榜与搜索找学习方向</button>
           <p style="color:var(--ink-3);font-size:12px;margin-top:10px;text-align:center;">
-            看山会去知乎热榜和站内搜索里翻一圈，挑出适合起步的学习内容，选中后自动填入目标
+            看山会去知乎热榜和站内搜索里翻一圈，挑出适合起步的学习内容，选中后进入 Step by Step 向导继续建计划
           </p>
           <div id="inspire-slot"></div>
         </div>
@@ -178,12 +178,22 @@ export function renderHome(session, plans, navigate, refresh) {
       slot.querySelectorAll('.inspire-use').forEach((useBtn) => {
         useBtn.addEventListener('click', () => {
           const it = out.items[Number(useBtn.dataset.i)];
-          page.querySelector('#f-goal').value = it.goal || it.title;
-          modeTabs.forEach((t) => t.classList.toggle('active', t.dataset.mode === 'direct'));
-          page.querySelector('#mode-direct').style.display = '';
-          page.querySelector('#mode-explore').style.display = 'none';
-          toast('方向已填入，补充当前水平后开始吧', 'ok');
-          page.querySelector('#f-goal').focus();
+          const goal = String(it.goal || '').trim();
+          if (goal) {
+            // 有建议目标：视为已确认方向，直接进向导 Step 2（最终提交时服务端仍会权威重门控）
+            // 旧向导草稿先清掉，避免恢复逻辑用废弃草稿覆盖刚选的方向
+            sessionStorage.removeItem('plan_wizard_draft');
+            sessionStorage.setItem('plan_new_seed', goal);
+            toast('方向已选好，继续把计划建起来', 'ok');
+          } else {
+            // 只有热榜标题：作为草稿目标进向导 Step 1，「下一步」时走 GCS 门控把关
+            sessionStorage.setItem('plan_wizard_draft', JSON.stringify({
+              goal: String(it.title || '').trim(), levelDesc: '', dailyHours: 2, totalWeeks: 4,
+              step: 0, phase: 'goal', goalConfirmed: false, ts: Date.now()
+            }));
+            toast('方向已带入向导，确认目标后继续', 'ok');
+          }
+          navigate('#/new-plan');
         });
       });
     } catch (err) {
