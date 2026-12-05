@@ -308,12 +308,12 @@ ${topicList(stage)}
 学习目标：${goal?.text || '未填写'}
 
 推荐规则：
-1. 分析该阶段偏理论还是偏实践，以及各知识点掌握度分布（普遍偏低 → 以 choice/judge/blank 基础题为主打基础；已有一定掌握 → multi/short 检验理解；整体较好 → answer/short 深度检验）。
-2.考评模式建议：内容偏操作与真实场景 → 建议 real（以答代考·知乎真题）；需要快速多维度摸底 → questions；需要口语表达检验 → chat。
+1. 先明确判断该阶段偏理论还是偏实践，并把这个判断写进 reason（半句）。掌握度分布用于题型配比：普遍偏低 → 以 choice/judge/blank 基础题为主打基础；已有一定掌握 → multi/short 检验理解；整体较好 → answer/short 深度检验。
+2. 考评模式建议（优先级从高到低）：实践型/操作型内容 → 优先 real（以答代考·知乎真题，最贴近实战）；理论型/概念记忆理解型内容 → 优先 questions（AI 出题，多维度快速摸底）；需要检验口语表达与临场叙述 → chat。仅在首选模式明显不适用时才退到次选。
 3. types 各题型数量 0~8、总数 3~10；strictness 从 宽松/适中/严格/精进/苛刻 中按掌握度选择（掌握度低→宽松或适中，高→精进）。
 
 输出 json：
-{"mode":"questions|chat|real","types":{"choice":数,"multi":数,"blank":数,"judge":数,"short":数,"answer":数},"strictness":"宽松|适中|严格|精进|苛刻","reason":"推荐理由（1~2句）"}
+{"mode":"questions|chat|real","kind":"theory|practice","types":{"choice":数,"multi":数,"blank":数,"judge":数,"short":数,"answer":数},"strictness":"宽松|适中|严格|精进|苛刻","reason":"推荐理由（1~2句，含理论/实践判断依据）"}
 只输出 json。`;
 }
 
@@ -874,8 +874,15 @@ D5 约束可行性（拿什么学）：0=未提；1=单一约束（时间）；2
 5. "learn Python basics"：中英混杂按语义判
 6. "想学phyton做表格"：错别字按语义（phyton→Python）
 
+【内容合规（硬性，优先于所有维度）】
+以下三类目标禁止建档，无论换什么说法都要按语义识别出来：
+- 医疗类：疾病诊疗、用药、临床护理、中医针灸等涉及就医安全的专业内容（大众健康科普如"健康作息"不算）
+- 金融类：炒股、期货、外汇、加密货币等投资交易与理财规划内容（财会知识如"会计入门"不算）
+- 学前教育类：面向学龄前儿童的教育保育技能（面向从业者的儿童心理学科普不算）
+命中时 blocked=true 且 category 取 medical|finance|preschool 之一；不命中 blocked=false。
+
 输出 json：
-{"dims":{"D1":0到2的整数,"D2":0到2的整数,"D3":0到2的整数,"D4":0到2的整数,"D5":0到2的整数},"evidence":"判断依据（半句）"}
+{"blocked":布尔,"category":"medical|finance|preschool|none","dims":{"D1":0到2的整数,"D2":0到2的整数,"D3":0到2的整数,"D4":0到2的整数,"D5":0到2的整数},"evidence":"判断依据（半句）"}
 只输出 json。`;
 }
 

@@ -1,7 +1,15 @@
-// 我的：账号信息 + 主题切换 + 关于看山 + 快捷入口 + 退出登录
+// 我的：个人卡 + 知识指纹 + 偏好与入口 + 账号与服务（主栏）｜ 学习护照 + 关于看山（侧栏）
+// 版面按 docs/我的页-版面优化方案.md：页头 + .cols 双栏（侧栏 340px sticky），指纹/护照/额度的请求与保存逻辑不变。
+// 头像：知乎 OAuth 授权后使用知乎头像（users.avatar_url），无头像回落首字母。
 import { api, authApi, setToken, setActivePlanId } from '../api.js';
-import { el, esc, toast, getTheme, toggleTheme, kanshan, APP_NAME } from '../ui.js';
+import { el, esc, toast, getTheme, toggleTheme, APP_NAME } from '../ui.js';
 import { openOnboarding } from '../onboarding.js';
+
+// 头像统一渲染：有知乎头像用图（no-referrer 防盗链兜底），否则首字母
+function avatarInner(user, cls = '') {
+  if (user?.avatarUrl) return `<img class="avatar-img ${cls}" src="${esc(user.avatarUrl)}" alt="" referrerpolicy="no-referrer" />`;
+  return esc((user?.nickname || user?.username || '？').slice(0, 1).toUpperCase());
+}
 
 export function renderMe(user, session, navigate) {
   const main = document.getElementById('main');
@@ -13,104 +21,131 @@ export function renderMe(user, session, navigate) {
   if (oauthFlag) history.replaceState(null, '', location.pathname + location.search + '#/me');
   main.innerHTML = '';
 
+  const plan = session?.plan;
+  const stages = plan?.stages || [];
+  // 个人卡四格统计（全部由 session.plan 派生，不加接口）
+  const statTopics = stages.reduce((a, s) => a + (s.topics?.length || 0), 0);
+  const statReviewed = stages.filter((s) => s.status === 'reviewed').length;
+  const statWeeks = stages.reduce((a, s) => a + Number(s.weeks || 0), 0);
+  const dark = getTheme() === 'dark';
+
   const page = el(`
-    <div class="page-sm stack">
-      <div class="grid-2">
-        <div class="stack">
-          <div class="card" style="text-align:center;padding:28px;">
-            <div class="avatar-big">${esc((user?.nickname || user?.username || '？').slice(0, 1).toUpperCase())}</div>
-            <h2 style="margin-top:10px;">${esc(user?.nickname || user?.username || '')}</h2>
-            <p style="color:var(--ink-3);font-size:12.5px;">@${esc(user?.username || '')} · ${esc((user?.createdAt || '').slice(0, 10))} 加入</p>
-            ${session?.plan ? `<p style="color:var(--ink-2);font-size:13px;margin-top:8px;">当前计划：<b>${esc(session.plan.title)}</b></p>` : '<p style="color:var(--ink-3);font-size:12.5px;margin-top:8px;">还没有进行中的学习计划</p>'}
-          </div>
-
-          <div class="card">
-            <h3>🛂 知乎学习护照 <span class="chip chip-blue">行程即学习</span></h3>
-            <div id="passport-slot" style="color:var(--ink-3);font-size:12.5px;">正在盖章…</div>
-            <div style="margin-top:10px;"><button class="btn btn-outline btn-sm" id="btn-passport-share">📋 复制分享文案</button></div>
-          </div>
-
-          <div class="card">
-            <h3>🐾 关于看山</h3>
-            <div class="kanshan-figure-card">
-              <img src="/img/kanshan/about-silhouettes.jpg" loading="lazy" alt="刘看山三视图" />
-            </div>
-            <p style="color:var(--ink-2);font-size:12.5px;margin-top:10px;">
-              本应用的 AI 学习伙伴由知乎官方吉祥物<b>刘看山</b>担任：一只北极狐和鲸鱼结合的神秘生物，
-              负责帮你诊断水平、规划路径、出题阅卷和复盘沉淀。
-            </p>
-            <p style="color:var(--ink-3);font-size:11.5px;margin-top:4px;">刘看山形象 © 知乎 · 本页面为黑客松 Demo，非商业用途</p>
-          </div>
-        </div>
-
-        <div class="stack">
-          <div class="card">
-            <h3>⚙️ 设置与入口</h3>
-            <div class="me-row" id="row-theme"><span>🌙 深色模式</span><button class="btn btn-outline btn-sm">${getTheme() === 'dark' ? '已开启 · 点击切换' : '未开启 · 点击开启'}</button></div>
-            <div class="me-row" id="row-onboarding" role="button" title="再看一遍看山的新手指南"><span>📖 新手指南</span><span class="me-arrow">→</span></div>
-            <a class="me-row" href="#/experiences"><span>🗄️ 我的经验库</span><span class="me-arrow">→</span></a>
-            <a class="me-row" href="#/home"><span>🗂️ 管理我的计划</span><span class="me-arrow">→</span></a>
-            <a class="me-row" href="#/dashboard"><span>📊 数据看板</span><span class="me-arrow">→</span></a>
-          </div>
-
-          <div class="card">
-            <h3>🧭 知识指纹 <span class="chip chip-blue">兴趣画像 · 全程可选</span></h3>
-            <p style="color:var(--ink-2);font-size:12.5px;margin:4px 0 10px;">
-              你的知识画像/兴趣指纹：让看山的诊断开场更有针对性、学习地图初始地貌更贴近你。不填也不影响任何功能。
-            </p>
-            <div id="fp-slot" style="color:var(--ink-3);font-size:12.5px;">正在读取知识指纹…</div>
-          </div>
-
-          <div class="card">
-            <h3>🔗 知乎开放平台
-              <span class="chip chip-blue">搜索能力驱动</span>
-            </h3>
-            <p style="color:var(--ink-2);font-size:12.5px;margin:4px 0 10px;">
-              学习路径中的「知乎相关讨论」由知乎开放平台搜索接口（知乎搜索 + 全网搜索）提供，结果带溯源链接与来源标注，服务端缓存 24 小时以节约额度。
-            </p>
-            <div id="quota-slot" style="color:var(--ink-3);font-size:12.5px;">正在读取今日搜索额度…</div>
-          </div>
-        </div>
+    <div class="stack me-page">
+      <div class="page-head">
+        <h1>👤 我的
+          <span class="page-actions"><button class="btn btn-outline btn-sm" id="btn-onboarding" type="button">📖 新手指南</button></span>
+        </h1>
+        <p class="page-sub">账号、学习档案，以及让看山更懂你的设置。</p>
       </div>
 
-      <div class="card" style="text-align:center;">
-        <button class="btn btn-danger-soft btn-block" id="btn-logout">⎋ 退出登录</button>
-        <p style="color:var(--ink-3);font-size:11.5px;margin-top:10px;">学习数据按账号隔离存储于 ${esc(APP_NAME)}，退出后再次登录可完整恢复</p>
+      <div class="cols me-cols">
+        <!-- 主栏：能做的事 -->
+        <div class="stack cols-main">
+          <div class="card">
+            <h3>🧭 让看山更懂你 <span class="chip chip-blue">知识指纹 · 全程可选</span></h3>
+            <p class="pe-hint" style="margin:4px 0 10px;">知识指纹是你的兴趣画像，看山用它来定制诊断开场和学习地图。不填也不影响任何功能。</p>
+            <div id="fp-slot" class="pe-hint">正在读取知识指纹…</div>
+          </div>
+
+          <div class="card">
+            <h3>⚙️ 偏好与入口</h3>
+            <div class="me-row" id="row-theme" role="button">
+              <span>🌙 深色模式 <span class="pe-hint">左上角 ☀️ 也能切换</span></span>
+              <span class="me-switch ${dark ? 'on' : ''}" id="theme-switch"><i></i></span>
+            </div>
+            <div class="me-entries">
+              <a class="me-chip" href="#/experiences">🗄️ 经验库${session?.experiences?.length ? ` <b>${session.experiences.length}</b>` : ''}</a>
+              <a class="me-chip" href="#/home">🗂️ 我的计划</a>
+              <a class="me-chip" href="#/dashboard">📊 看板</a>
+              <a class="me-chip" href="#/assets/map">🗺️ 地图</a>
+              <a class="me-chip" href="#/assets/album">📷 相册</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>🔗 账号与服务</h3>
+            <div id="quota-slot" class="pe-hint" title="查询额度本身不消耗知乎接口配额">正在读取今日搜索额度…</div>
+            <div class="me-foot">
+              <span class="pe-hint">学习数据按账号隔离保存于 ${esc(APP_NAME)}，退出后再次登录可完整恢复</span>
+              <button class="btn btn-danger-soft btn-sm" id="btn-logout" type="button">退出登录</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 侧栏：身份与成就 -->
+        <aside class="stack cols-side me-side">
+          <div class="card me-profile">
+            <div class="me-avatar-row">
+              <div class="avatar-big me-avatar">${avatarInner(user)}</div>
+              <div class="me-id">
+                <h2>${esc(user?.nickname || user?.username || '')}</h2>
+                <p>@${esc(user?.username || '')} · ${esc((user?.createdAt || '').slice(0, 10))} 加入${user?.avatarUrl ? ' · 头像来自知乎' : ''}</p>
+              </div>
+            </div>
+            ${
+              plan
+                ? `<a class="me-plan" href="#/stages"><span>当前计划 <b>${esc(plan.title)}</b></span><span class="me-arrow">→</span></a>
+              <div class="me-stats">
+                <a class="me-stat" href="#/stages"><b>${stages.length}</b><span>阶段</span></a>
+                <a class="me-stat" href="#/stages"><b>${statTopics}</b><span>知识点</span></a>
+                <a class="me-stat" href="#/dashboard"><b>${statReviewed}</b><span>已复盘</span></a>
+                <a class="me-stat" href="#/stages"><b>${statWeeks}</b><span>周</span></a>
+              </div>`
+                : '<p class="pe-hint" style="margin-top:10px;">还没有进行中的学习计划，<a href="#/new-plan">去建一个 →</a></p>'
+            }
+          </div>
+
+          <div class="card">
+            <h3>🛂 我的学习护照 <span class="chip chip-blue">行程即学习</span></h3>
+            <div id="passport-slot" class="pe-hint">正在盖章…</div>
+            <div style="margin-top:10px;"><button class="btn btn-outline btn-sm" id="btn-passport-share" type="button">📋 复制分享文案</button></div>
+          </div>
+
+          <details class="card me-about">
+            <summary>🐾 关于看山 <span class="me-arrow">▾</span></summary>
+            <div class="me-about-body">
+              <div class="kanshan-figure-card">
+                <img src="/img/kanshan/about-silhouettes.jpg" loading="lazy" alt="刘看山三视图" />
+              </div>
+              <p class="me-about-tx">本应用的 AI 学习伙伴由知乎官方吉祥物<b>刘看山</b>担任：一只北极狐和鲸鱼结合的神秘生物，负责帮你诊断水平、规划路径、出题阅卷和复盘沉淀。</p>
+              <p class="pe-hint">刘看山形象 © 知乎 · 本页面为黑客松 Demo，非商业用途</p>
+            </div>
+          </details>
+        </aside>
       </div>
     </div>`);
 
-  page.querySelector('#row-onboarding').addEventListener('click', () => openOnboarding());
+  page.querySelector('#btn-onboarding').addEventListener('click', () => openOnboarding());
 
+  // 主题切换只更新开关态（本页无图表，不需要整页重渲染/重发请求）
   page.querySelector('#row-theme').addEventListener('click', () => {
     toggleTheme();
-    renderMe(user, session, navigate);
+    page.querySelector('#theme-switch').classList.toggle('on', getTheme() === 'dark');
   });
 
-  // 知乎开放平台搜索额度展示（查询本身不消耗额度）
+  // 知乎开放平台搜索额度（压成一行；查询本身不消耗额度，完整部署说明只进 title）
   loadQuota();
   async function loadQuota() {
     const slot = page.querySelector('#quota-slot');
     try {
       const out = await api.zhihuQuota();
       if (!out?.configured || !Array.isArray(out.items)) {
-        slot.innerHTML = '⚠️ 未配置知乎开放平台密钥，资源检索功能暂不可用';
+        slot.innerHTML = '⚠️ 知乎开放平台暂未配置（部署者信息见 title）';
+        slot.title = '未配置知乎开放平台密钥：资源检索功能暂不可用，需在 .env 配置后重启';
         return;
       }
-      slot.innerHTML = out.items
-        .map(
-          (q) => `
-        <div class="me-row" style="border-top:1px solid var(--line,#eef0f3);">
-          <span>${esc(q.apiName || q.apiId)}</span>
-          <span style="color:var(--ink-2);font-size:12.5px;">今日剩余 <b>${q.remaining ?? '-'}</b> / ${q.total ?? '-'}</span>
-        </div>`
-        )
-        .join('');
+      slot.innerHTML = `
+        <div class="me-quota">
+          ${out.items
+            .map((q) => `<span class="me-quota-item">🔍 ${esc(q.apiName || q.apiId)} 今日剩余 <b>${q.remaining ?? '-'}</b> / ${q.total ?? '-'}</span>`)
+            .join('')}
+        </div>`;
     } catch {
       slot.innerHTML = '额度信息暂不可用，请稍后重试';
     }
   }
 
-  // 知识指纹（3.0 双轨）：oauth 未配置 → 入口如实显示「开赛后开放」且禁用；manual 轨随时可用
+  // 知识指纹（3.0 双轨）：oauth 未配置 → 入口如实禁用并在 title 留部署说明；manual 轨随时可用
   loadFingerprint();
   async function loadFingerprint() {
     const slot = page.querySelector('#fp-slot');
@@ -129,6 +164,11 @@ export function renderMe(user, session, navigate) {
         : fp?.source === 'manual'
           ? '<span class="chip chip-blue">来源：手工录入</span>'
           : '';
+    const oauthBtn = `<button class="btn btn-outline btn-sm" id="btn-oauth" ${oauthReady ? '' : 'disabled'} title="${
+      oauthReady ? '跳转知乎授权页，授权后自动更新指纹与头像' : '缺少回调地址（ZHIHU_OAUTH_REDIRECT_URI）：需部署后把与开放平台登记一致的公网 HTTPS 地址填入 .env'
+    }">🔗 ${oauthReady ? '用知乎账号连接' : '用知乎账号连接 · 待配置回调地址'}</button>`;
+    const manualBtn = `<button class="btn btn-outline btn-sm" id="btn-fp-manual">${fp ? '✏️ 更新手工画像' : '✍️ 手工填写兴趣'}</button>`;
+
     const domainsHtml = fp?.domains?.length
       ? fp.domains
           .map(
@@ -142,23 +182,27 @@ export function renderMe(user, session, navigate) {
           .map(([k, v]) => `${esc(k)}：${esc(v)}`)
           .join('，')
       : '';
+
     slot.innerHTML = `
       ${
         fp
-          ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">${sourceChip}<span style="color:var(--ink-3);font-size:12px;">更新于 ${esc(String(fp.updatedAt || '').slice(0, 10))}</span></div>
-      ${domainsHtml ? `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">${domainsHtml}</div>` : ''}
-      ${depthHtml ? `<p style="color:var(--ink-2);font-size:12.5px;margin-top:8px;">自评水平：${depthHtml}</p>` : ''}
-      ${fp.style ? `<p style="color:var(--ink-2);font-size:12.5px;margin-top:4px;">学习风格：${esc(fp.style)}</p>` : ''}
-      ${fp.followees?.length ? `<p style="color:var(--ink-2);font-size:12.5px;margin-top:4px;">关注答主：@${esc(fp.followees.join('、@'))}</p>` : ''}`
-          : `<p style="color:var(--ink-3);font-size:12.5px;">尚未录入。下面的手工录入随时可用；${
-              oauthReady ? '也可以直接用知乎账号一键授权。' : '知乎账号授权需先配置回调地址（ZHIHU_OAUTH_REDIRECT_URI）后开放，届时在此处一键授权。'
-            }</p>`
+          ? `<div class="me-fp-status">${sourceChip}<span class="pe-hint">更新于 ${esc(String(fp.updatedAt || '').slice(0, 10))}</span>
+              <span class="flex-sp"></span>${oauthBtn}${manualBtn}${fp ? '<button class="btn btn-danger-soft btn-sm" id="btn-fp-clear">清除</button>' : ''}</div>
+      <dl class="me-facts">
+        ${domainsHtml ? `<div class="me-fact"><dt>兴趣领域</dt><dd>${domainsHtml}</dd></div>` : ''}
+        ${depthHtml ? `<div class="me-fact"><dt>大致水平</dt><dd>${esc(depthHtml)}</dd></div>` : ''}
+        ${fp.style ? `<div class="me-fact"><dt>学习风格</dt><dd>${esc(fp.style)}</dd></div>` : ''}
+        ${fp.followees?.length ? `<div class="me-fact"><dt>关注答主</dt><dd>@${esc(fp.followees.join('、@'))}</dd></div>` : ''}
+      </dl>`
+          : `<div class="me-fp-empty">
+              <img src="/img/kanshan/sleep.gif" alt="看山睡着了" />
+              <div class="me-fp-empty-tx">
+                <b>还没有知识指纹</b>
+                <p>连接知乎账号或手工填写，看山就能定制诊断开场与学习地图。</p>
+              </div>
+              <div class="me-fp-empty-btns">${oauthBtn}${manualBtn}</div>
+            </div>`
       }
-      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#eef0f3);">
-        <button class="btn btn-outline btn-sm" id="btn-oauth" ${oauthReady ? '' : 'disabled'} title="${oauthReady ? '跳转知乎授权页' : '缺少回调地址（ZHIHU_OAUTH_REDIRECT_URI）：需部署后把与开放平台登记一致的公网 HTTPS 地址填入 .env'}">🔗 知乎账号授权 · ${oauthReady ? '去授权' : '待配置回调地址'}</button>
-        <button class="btn btn-outline btn-sm" id="btn-fp-manual">${fp ? '✏️ 更新手工画像' : '✍️ 手工录入画像'}</button>
-        ${fp ? '<button class="btn btn-danger-soft btn-sm" id="btn-fp-clear">清除</button>' : ''}
-      </div>
       <div id="fp-form-slot"></div>`;
 
     page.querySelector('#btn-oauth').addEventListener('click', async () => {
@@ -193,25 +237,25 @@ export function renderMe(user, session, navigate) {
       }
       const styles = ['长文推导', '图解速览', '动手实操', '案例拆解', '跟热点看门道'];
       formSlot.innerHTML = `
-        <div class="stack" style="margin-top:10px;gap:8px;">
+        <div class="me-fp-form">
           <div class="field">
             <label>感兴趣的领域（逗号分隔，如：不定积分, 康德的哲学, 精酿啤酒）</label>
-            <input id="fp-domains" class="stage-switch" style="width:100%;" placeholder="至少填一个领域，或粘贴下面的收藏标题" />
+            <input id="fp-domains" style="width:100%;" placeholder="至少填一个领域，或粘贴下面的收藏标题" />
           </div>
           <div class="field">
             <label>这些领域你大概什么水平？（一句话）</label>
-            <input id="fp-level" class="stage-switch" style="width:100%;" placeholder="如：会算导数但很久没碰了 / 完全没接触过" />
+            <input id="fp-level" style="width:100%;" placeholder="如：会算导数但很久没碰了 / 完全没接触过" />
           </div>
           <div class="field">
             <label>学习风格偏好</label>
-            <select id="fp-style" class="stage-switch" style="width:100%;">
+            <select id="fp-style" style="width:100%;">
               <option value="">说不清，让 AI 判断</option>
               ${styles.map((s) => `<option value="${s}">${s}</option>`).join('')}
             </select>
           </div>
           <div class="field">
             <label>粘贴几条你的知乎收藏/感兴趣内容标题（每行一条，可选）</label>
-            <textarea id="fp-titles" class="stage-switch" style="width:100%;min-height:64px;" placeholder="标题会交给 AI 归纳兴趣领域，不会保存原文"></textarea>
+            <textarea id="fp-titles" style="width:100%;min-height:64px;" placeholder="标题会交给 AI 归纳兴趣领域，不会保存原文"></textarea>
           </div>
           <div><button class="btn btn-primary btn-sm" id="btn-fp-save">归纳并保存画像</button></div>
         </div>`;
@@ -245,35 +289,45 @@ export function renderMe(user, session, navigate) {
     });
   }
 
-  // 知乎学习护照（P2 概念包装）：收藏夹=签证页、地图=行程页、以答代考发布记录=入境章、攻略=纪念册。
+  // 知乎学习护照：收藏夹=签证页、地图=行程页、以答代考发布记录=入境章、攻略=纪念册。
   // 签证页在 oauth 未接入时如实显示「待签发」，绝不伪造授权状态
   loadPassport();
   async function loadPassport() {
     const slot = page.querySelector('#passport-slot');
     try {
       const [fpOut, album] = await Promise.all([api.myFingerprint(), api.albumList().catch(() => ({ photos: [] }))]);
-      const plan = session?.plan;
-      const visa =
-        fpOut.fingerprint?.source === 'oauth'
-          ? '✅ 已签发（知乎授权）'
-          : fpOut.fingerprint?.source === 'manual'
-            ? '📝 手工登记（知乎授权开赛后可升级）'
-            : '⏳ 待签发（知乎账号授权开赛后开放）';
+      const p = session?.plan;
+      const visaOk = fpOut.fingerprint?.source === 'oauth';
+      const visaTxt = visaOk ? '已签发 · 知乎授权' : fpOut.fingerprint?.source === 'manual' ? '手工登记' : '待签发';
       const stamps = (session?.quizzes || []).filter((q) => q.mode === 'real' && q.status === 'graded' && q.result?.publishReady).length;
-      const rows = [
-        ['🛂 签证页（知识指纹）', visa],
-        ['🗺️ 行程页（学习地图）', plan?.route ? `${esc(plan.route.province)} · ${plan.route.stations.length} 站` : '尚未开行程（生成学习路线后开通）'],
-        ['🔖 入境章（以答代考）', stamps > 0 ? `${stamps} 枚 · 知乎真题回答通过预审` : '尚未盖章（完成一次以答代考即得）'],
-        ['📸 纪念册（打卡相册）', `${(album.photos || []).length} 张`],
-        ['🎓 毕业纪念册（旅行攻略）', plan?.travel?.days?.length ? `《${esc(plan.travel.title)}》${plan.travel.days.length} 天行程` : '走完全部阶段后由看山执笔']
+      const cur = p?.stages?.find((s) => ['tested', 'reviewed'].includes(s.status)) || p?.stages?.[0];
+      const photoCount = (album.photos || []).length;
+      const tiles = [
+        { href: '#/me', icon: '🛂', name: '签证页', val: visaTxt, cls: visaOk ? 'ok' : '' },
+        { href: p?.route ? '#/assets/map' : '', icon: '🗺️', name: '行程页', val: p?.route ? `${esc(p.route.province)} · ${p.route.stations.length} 站` : '未开行程', cls: p?.route ? 'ok' : 'lock' },
+        { href: cur ? `#/quiz/${esc(cur.id)}` : '', icon: '🔖', name: '入境章', val: stamps > 0 ? `${stamps} 枚` : '未盖章', cls: stamps > 0 ? 'ok' : 'lock' },
+        { href: '#/assets/album', icon: '📸', name: '纪念册', val: `${photoCount} 张`, cls: photoCount > 0 ? 'ok' : 'lock' }
       ];
-      slot.innerHTML = rows.map(([k, v]) => `<div class="me-row" style="border-top:1px solid var(--line,#eef0f3);"><span>${k}</span><span style="color:var(--ink-2);font-size:12px;text-align:right;max-width:60%;">${v}</span></div>`).join('');
+      slot.innerHTML = `
+        <div class="me-stamps">
+          ${tiles
+            .map(
+              (t) => `
+            <a class="me-stamp ${t.cls}" ${t.href ? `href="${t.href}"` : 'role="button"'} title="${t.name}：${t.val}">
+              <span class="ms-icon">${t.icon}</span><span class="ms-name">${t.name}</span><span class="ms-val">${t.val}</span>
+            </a>`
+            )
+            .join('')}
+        </div>
+        <div class="me-stamp-grad ${p?.travel?.days?.length ? 'ok' : 'lock'}">
+          🎓 毕业纪念册 · ${p?.travel?.days?.length ? `《${esc(p.travel.title)}》${p.travel.days.length} 天行程已备好` : '走完全部阶段后由看山执笔'}
+        </div>`;
       page.querySelector('#btn-passport-share').addEventListener('click', () => {
-        const goal = esc(session?.goal?.text || plan?.title || '自学进阶');
+        const goal = esc(session?.goal?.text || p?.title || '自学进阶');
         const text =
           `我正在「看山知山」把学习计划走成一场毕业旅行🚂\n` +
           `🎯 目标：${goal}\n` +
-          `🗺️ 行程：${plan?.route ? `${plan.route.province}线 · ${plan.route.stations.length} 站沙盘` : '路线规划中'}\n` +
+          `🗺️ 行程：${p?.route ? `${p.route.province}线 · ${p.route.stations.length} 站沙盘` : '路线规划中'}\n` +
           `🔖 入境章：以答代考通过 ${stamps} 次知乎真题\n` +
           `🌱 每完成一次学习-笔记-测验-复盘，沙盘就长大一格\n` +
           `和刘看山一起，用知乎回答考自己：`;
@@ -288,6 +342,7 @@ export function renderMe(user, session, navigate) {
   }
 
   page.querySelector('#btn-logout').addEventListener('click', async () => {
+    if (!window.confirm('确定退出当前账号吗？')) return;
     try {
       await authApi.logout();
     } catch {

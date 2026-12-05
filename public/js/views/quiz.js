@@ -1,6 +1,6 @@
 // 阶段测验：自然聊天式（SSE 流式）/ AI 出题式，结果自动回写掌握度
 import { api, streamApi } from '../api.js';
-import { el, esc, toast, showOverlay, hideOverlay, multiline, masteryLevel, kanshan, celebrate } from '../ui.js';
+import { el, esc, toast, showOverlay, hideOverlay, multiline, masteryLevel, kanshan, celebrate, isCoarse } from '../ui.js';
 
 export function renderQuiz(session, navigate, refresh, stageId) {
   const main = document.getElementById('main');
@@ -26,9 +26,9 @@ export function renderQuiz(session, navigate, refresh, stageId) {
         <p class="page-sub">选择测验方式：测验完成后，AI 会按知识点评分并<b>自动回写掌握度</b>，之后可一键动态调整路径。</p>
       </div>
       <div class="grid-2" id="mode-picker">
-        <div class="card mode-card mode-primary" data-mode="real">
+        <div class="card mode-card" data-mode="real">
           <h3>📮 以答代考 · 知乎真题
-            <span class="chip chip-green">推荐 · 最贴近实战</span>
+            <span class="chip chip-green">最贴近实战</span>
           </h3>
           <p style="color:var(--ink-2);font-size:13px;">看山去知乎挑一道真实问题，你写回答草稿自测，AI 对照这道题下已有的知乎回答来预审，之后一键去知乎发布——用真实输出检验掌握程度。</p>
           <span class="chip chip-blue">知乎开放平台 · 问题发现 · 回答摘要 · 直答复核</span>
@@ -44,6 +44,7 @@ export function renderQuiz(session, navigate, refresh, stageId) {
           <span class="chip chip-amber">轻松 · 无压力</span>
         </div>
       </div>
+      <div id="rec-hint" class="hint" style="display:none;margin-top:-6px;">🧠 看山正在判断这个阶段偏理论还是偏实践，为你挑合适的考察方式…</div>
       <div id="quiz-area"></div>
     </div>`);
 
@@ -64,10 +65,60 @@ export function renderQuiz(session, navigate, refresh, stageId) {
       const realCard = page.querySelector('.mode-card[data-mode="real"]');
       if (realCard) {
         realCard.classList.add('is-disabled');
-        realCard.querySelector('.chip-green')?.replaceChildren('未配置知乎密钥');
+        realCard.querySelector('.chip')?.replaceChildren('未配置知乎密钥');
       }
     }
   }).catch(() => {});
+
+  /* ---- 智能推荐：按目标/阶段的理论·实践属性动态高亮推荐考察方式 ----
+     服务端在 recommend-config 里已按「实践型→real、理论型→questions」判断并落库 stage.assessRec；
+     有缓存直接秒出，无缓存则后台请求一次（服务端落库后下次进页不再烧 LLM） */
+  const MODE_CHIP_DEFAULTS = {
+    real: { cls: 'chip chip-green', text: '最贴近实战' },
+    questions: { cls: 'chip chip-amber', text: '更全面 · 传统一些' },
+    chat: { cls: 'chip chip-amber', text: '轻松 · 无压力' }
+  };
+  function applyRecommendation(rec) {
+    page.querySelector('#rec-hint')?.remove();
+    if (!rec || !MODE_CHIP_DEFAULTS[rec.mode]) return;
+    const cards = [...page.querySelectorAll('.mode-card')];
+    cards.forEach((card) => {
+      card.classList.remove('mode-primary');
+      const def = MODE_CHIP_DEFAULTS[card.dataset.mode];
+      const chip = card.querySelector('h3 .chip');
+      if (chip && def) {
+        chip.className = def.cls;
+        chip.textContent = def.text;
+      }
+      card.querySelector('.rec-reason')?.remove();
+    });
+    const target = page.querySelector(`.mode-card[data-mode="${rec.mode}"]`);
+    if (!target || target.classList.contains('is-disabled')) return;
+    target.classList.add('mode-primary');
+    const chip = target.querySelector('h3 .chip');
+    const kindTxt = rec.kind === 'practice' ? '偏实践' : rec.kind === 'theory' ? '偏理论' : '';
+    if (chip) {
+      chip.className = 'chip chip-green';
+      chip.textContent = `看山推荐${kindTxt ? ` · ${kindTxt}` : ''}`;
+    }
+    const reason = String(rec.reason || '').trim();
+    if (reason) {
+      const hint = document.createElement('div');
+      hint.className = 'rec-reason';
+      hint.style.cssText = 'margin-top:8px;color:var(--primary);font-size:12px;';
+      hint.textContent = `💡 ${reason}`;
+      target.appendChild(hint);
+    }
+  }
+  const cachedRec = stage.assessRec;
+  if (cachedRec && cachedRec.mode) {
+    applyRecommendation(cachedRec);
+  } else {
+    page.querySelector('#rec-hint')?.style.setProperty('display', '');
+    api.quizRecommendConfig(stage.id).then(applyRecommendation).catch(() => {
+      page.querySelector('#rec-hint')?.remove();
+    });
+  }
 
   page.querySelectorAll('.mode-card').forEach((card) => {
     card.addEventListener('click', async () => {
@@ -83,7 +134,16 @@ export function renderQuiz(session, navigate, refresh, stageId) {
         const out = await api.quizStart(stage.id, mode);
         hideOverlay();
         if (mode === 'chat') renderChatQuiz(out.quiz);
-        else if (out.status === 'empty') renderRealEmpty(out.message);
+        else if (out.status === 'empty') {
+          // 推荐兜底：真题没挑到时自动转入出题式配置（不再让用户手动返回换方式）
+          if (mode === 'real') {
+            toast(out.message || '没挑到合适的知乎真题，已为你切到 AI 出题', 'err');
+            page.querySelector('#mode-picker').style.display = 'none';
+            renderQuizConfig();
+            return;
+          }
+          renderRealEmpty(out.message);
+        }
         else renderRealPick(out.quiz);
       } catch (err) {
         hideOverlay();
@@ -300,7 +360,7 @@ export function renderQuiz(session, navigate, refresh, stageId) {
             } else {
               input.disabled = false;
               sendBtn.disabled = false;
-              input.focus();
+              if (!isCoarse()) input.focus(); // 触屏不自动弹键盘，遮挡首屏
             }
           } else if (ev.type === 'error') {
             bubble.finalize('（出错了：' + ev.message + '）');
@@ -317,12 +377,13 @@ export function renderQuiz(session, navigate, refresh, stageId) {
     }
     sendBtn.addEventListener('click', send);
     input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
+      // 触屏：Enter 保持默认换行（软键盘回车即换行意图），发送只走按钮；桌面仍 Enter 即发
+      if (e.key === 'Enter' && !e.shiftKey && !isCoarse()) {
         e.preventDefault();
         send();
       }
     });
-    input.focus();
+    if (!isCoarse()) input.focus(); // 触屏不自动弹键盘
   }
 
   /* ---- 出题式测验（六题型 + 换题） ---- */

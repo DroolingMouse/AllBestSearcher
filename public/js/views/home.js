@@ -24,6 +24,13 @@ export function renderHome(session, plans, navigate, refresh) {
 
       <div class="card">
         <h3>📝 新建学习计划</h3>
+        <!-- 移动端专属入口宫格（美团式）：桌面端 display:none 保持原样；窄屏替代下方 tabs+按钮 -->
+        <div class="home-entries">
+          <button class="home-entry" id="btn-wizard-m"><span class="e-ico">🧭</span><span class="e-tx">引导式新建</span><span class="e-sub">推荐 · 分步点选</span></button>
+          <button class="home-entry" id="btn-clarify-m"><span class="e-ico">💬</span><span class="e-tx">对话找方向</span><span class="e-sub">不知道学什么</span></button>
+          <button class="home-entry" id="btn-explore-m"><span class="e-ico">🔥</span><span class="e-tx">热榜找方向</span><span class="e-sub">知乎实时热点</span></button>
+          <button class="home-entry" id="btn-direct-m"><span class="e-ico">✍️</span><span class="e-tx">直接构建</span><span class="e-sub">填表单一步到位</span></button>
+        </div>
         <div class="tabs" id="plan-mode-tabs" style="width:100%;margin-bottom:14px;">
           <button class="tab active" data-mode="direct">✍️ 直接构建计划</button>
           <button class="tab" data-mode="explore">🔥 从知乎热榜找方向</button>
@@ -145,6 +152,12 @@ export function renderHome(session, plans, navigate, refresh) {
     });
   });
 
+  // 移动端宫格入口：行为与桌面入口一一对应（宫格仅窄屏显示，桌面 DOM 与交互不变）
+  page.querySelector('#btn-wizard-m')?.addEventListener('click', () => page.querySelector('#btn-wizard').click());
+  page.querySelector('#btn-clarify-m')?.addEventListener('click', () => page.querySelector('#btn-clarify').click());
+  page.querySelector('#btn-direct-m')?.addEventListener('click', () => modeTabs[0]?.click());
+  page.querySelector('#btn-explore-m')?.addEventListener('click', () => modeTabs[1]?.click());
+
   page.querySelector('#btn-inspire').addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     const direction = page.querySelector('#f-direction').value.trim();
@@ -231,7 +244,18 @@ export function renderHome(session, plans, navigate, refresh) {
         navigate('#/new-plan');
         return;
       }
+      // 内容合规门：禁建类目（医疗/金融/学前教育）就地拦截
+      if (g.band === 'blocked') {
+        hideOverlay();
+        toast(g.message || '这个方向暂不支持建档', 'err');
+        return;
+      }
       const out = await api.createPlan({ goal, levelDesc, dailyHours, totalWeeks });
+      if (out.band === 'blocked') {
+        hideOverlay();
+        toast(out.message || '这个方向暂不支持建档', 'err');
+        return;
+      }
       setActivePlanId(out.session.id);
       toast('计划已创建', 'ok');
       navigate('#/diagnosis');

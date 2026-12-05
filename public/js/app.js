@@ -2,8 +2,10 @@
 import { api, authApi, getToken, setToken, getActivePlanId, setActivePlanId } from './api.js';
 import { esc, toast, initTheme, toggleTheme, getTheme, kanshan, APP_NAME } from './ui.js';
 import { setQuotaWidgetVisible } from './quota-widget.js';
+import { syncGuestBanner } from './guest-banner.js';
 import { renderAuth } from './views/auth.js';
 import { renderHome } from './views/home.js';
+import { renderHub } from './views/hub.js';
 import { renderDiagnosis } from './views/diagnosis.js';
 import { renderPlan } from './views/plan.js';
 import { renderPlanEdit } from './views/plan-edit.js';
@@ -53,6 +55,16 @@ function currentStage() {
   );
 }
 
+// 移动端一级页宫格（hub.js）的上下文：与侧边栏同一套 stage/stageReady 判定
+function hubCtx() {
+  return {
+    session,
+    stage: currentStage(),
+    stageReady: Boolean(session?.plan?.stages?.length),
+    navigate
+  };
+}
+
 function renderSidebar() {
   const sidebar = document.getElementById('sidebar');
   const hash = location.hash || '#/home';
@@ -64,6 +76,8 @@ function renderSidebar() {
   const inAssets = (h) => h.startsWith('#/assets');
   // 额度悬浮窗跟随登录态显隐（悬浮窗本体挂在 body 上，不随侧边栏重渲染丢失）
   setQuotaWidgetVisible(loggedIn);
+  // 免登录体验横幅：游客常驻顶部明示额度（挂在 body 上，非游客自动移除）
+  syncGuestBanner(currentUser);
 
   const themeBtn = `<button class="theme-toggle" id="btn-theme" title="切换深色/浅色模式">${getTheme() === 'dark' ? '☀️' : '🌙'}</button>`;
 
@@ -171,8 +185,8 @@ function renderSidebar() {
         navItem('#/assets/album', '📷', '相册', { active: hash.startsWith('#/assets/album') })
       ].join(''), inAssets(hash))}
     </div>
-    <div class="user-block" id="user-block" title="查看我的主页">
-      <div class="avatar">${esc((currentUser?.nickname || currentUser?.username || '？').slice(0, 1).toUpperCase())}</div>
+    <div class="user-block ${hash.startsWith('#/me') ? 'is-active' : ''}" id="user-block" title="查看我的主页">
+      <div class="avatar">${currentUser?.avatarUrl ? `<img class="avatar-img" src="${esc(currentUser.avatarUrl)}" alt="" referrerpolicy="no-referrer" />` : esc((currentUser?.nickname || currentUser?.username || '？').slice(0, 1).toUpperCase())}</div>
       <div class="info">
         <div class="name">${esc(currentUser?.nickname || currentUser?.username || '')}</div>
         <div class="id">@${esc(currentUser?.username || '')}</div>
@@ -233,11 +247,12 @@ function renderTabbar() {
     </a>`;
   // 显示与否交给 CSS 媒体查询（仅窄屏显示），避免行内样式在桌面端误显示
   bar.style.display = '';
+  // 四个一级 Tab 对齐桌面侧边栏分组；一级页（学习闭环/资产）以宫格图标直达各二级页面
   bar.innerHTML = `
-    ${tab('#/home', '🗂️', '首页', (h) => h.startsWith('#/home'))}
-    ${tab('#/plan', '🗺️', '路径', (h) => ['#/plan', '#/learn', '#/quiz', '#/review', '#/adjust', '#/stages'].some((p) => h.startsWith(p)))}
-    ${tab('#/dashboard', '📊', '看板', (h) => h.startsWith('#/dashboard'))}
-    ${tab('#/me', '👤', '我的', (h) => h.startsWith('#/me') || h.startsWith('#/experiences') || h.startsWith('#/assets'))}`;
+    ${tab('#/home', '🗂️', '首页', (h) => ['#/home', '#/new-plan', '#/clarify', '#/diagnosis'].some((p) => h.startsWith(p)))}
+    ${tab('#/loop', '🔁', '学习闭环', (h) => ['#/loop', '#/dashboard', '#/stages', '#/plan', '#/learn', '#/quiz', '#/review', '#/experiences'].some((p) => h.startsWith(p)))}
+    ${tab('#/assets/hub', '🎒', '资产', (h) => h.startsWith('#/assets'))}
+    ${tab('#/me', '👤', '我的', (h) => h.startsWith('#/me'))}`;
 }
 
 async function logout() {
@@ -385,8 +400,13 @@ async function route() {
         // 调整面板已并入「阶段详情」
         location.replace('#/stages');
         return;
+      case 'loop':
+        // 移动端一级页：学习闭环宫格（图标直达桌面侧边栏各页面）
+        renderHub('loop', hubCtx());
+        break;
       case 'assets':
         if (arg === 'album') renderAlbum(session);
+        else if (arg === 'hub') renderHub('assets', hubCtx()); // 移动端一级页：资产宫格
         else renderMapPage(session, navigate, refresh);
         break;
       case 'me':

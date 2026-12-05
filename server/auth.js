@@ -64,7 +64,15 @@ export function createUser({ username, password, nickname = '' }) {
 
 export function publicUser(row) {
   if (!row) return null;
-  return { id: row.id, username: row.username, nickname: row.nickname || '', createdAt: row.created_at };
+  return {
+    id: row.id,
+    username: row.username,
+    nickname: row.nickname || '',
+    createdAt: row.created_at,
+    avatarUrl: row.avatar_url || '',
+    // 免登录体验标记：前端据此显示体验横幅/体验额度（guest_ 前缀由 /auth/guest 统一生成）
+    guest: String(row.username || '').startsWith('guest_')
+  };
 }
 
 export function issueToken(userId) {

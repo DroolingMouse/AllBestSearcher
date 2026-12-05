@@ -7,7 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DATA_DIR = path.join(ROOT, 'data');
+// 数据目录可用 ZHIDAO_DATA_DIR 覆盖：本地起多份实例 / 冒烟测试 / 演示前切干净库时用，默认仍是 <项目>/data
+const DATA_DIR = process.env.ZHIDAO_DATA_DIR ? path.resolve(process.env.ZHIDAO_DATA_DIR) : path.join(ROOT, 'data');
 const DB_FILE = path.join(DATA_DIR, 'zhidao.db');
 
 let db;
@@ -90,6 +91,11 @@ function open() {
   } catch {
     /* 列或索引已存在 */
   }
+  try {
+    db.exec('ALTER TABLE users ADD COLUMN avatar_url TEXT DEFAULT NULL;');
+  } catch {
+    /* 列已存在 */
+  }
   migrateLegacyJson();
   return db;
 }
@@ -117,7 +123,14 @@ export function insertUser({ id, username, nickname, salt, hash, createdAt }) {
 
 export function publicUser(row) {
   if (!row) return null;
-  return { id: row.id, username: row.username, nickname: row.nickname || '', createdAt: row.created_at };
+  return { id: row.id, username: row.username, nickname: row.nickname || '', createdAt: row.created_at, avatarUrl: row.avatar_url || '' };
+}
+
+// 知乎 OAuth 头像（登录/绑定回调随 profile 写入；只存 URL，不落图片二进制）
+export function setUserAvatar(userId, url) {
+  const v = String(url || '').trim();
+  if (!v) return;
+  open().prepare('UPDATE users SET avatar_url = ? WHERE id = ?').run(v.slice(0, 400), userId);
 }
 
 /* ---------------- 令牌 ---------------- */

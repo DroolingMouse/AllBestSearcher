@@ -5,7 +5,7 @@
 // 职责边界：Clarify 只负责把模糊欲望收敛成候选目标；能不能诊断由 clarity.js 的 D1 硬门决定。
 // 素材合规：候选引用收藏/关注/兴趣画像素材来自用户授权或手工录入；无素材时如实标注"通用方向"。
 import { api, authApi, setToken } from '../api.js';
-import { el, esc, toast, kanshan } from '../ui.js';
+import { el, esc, toast, kanshan, isCoarse } from '../ui.js';
 
 const MAX_ROUNDS = 8;
 
@@ -25,7 +25,7 @@ export function renderClarifyPage(navigate) {
         <div class="card chat-box">
           <div class="chat-list" id="clarify-chat"></div>
           <div class="chat-input">
-            <textarea id="clarify-input" placeholder="随便说说你的感觉，或点右边候选的编号……（Enter 发送）"></textarea>
+            <textarea id="clarify-input" placeholder="随便说说你的感觉，或点右边候选的编号……${isCoarse() ? '' : '（Enter 发送）'}"></textarea>
             <button class="btn btn-primary" id="clarify-send">发送</button>
           </div>
           <div style="display:flex;justify-content:space-between;color:var(--ink-3);font-size:11.5px;padding:8px 12px;">
@@ -230,7 +230,8 @@ export function mountClarifyRounds(container, opts = {}) {
     };
     opts.sendBtn.addEventListener('click', submit);
     opts.input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
+      // 触屏：Enter 保持默认换行（软键盘回车即换行意图），发送只走按钮；桌面仍 Enter 即发
+      if (e.key === 'Enter' && !e.shiftKey && !isCoarse()) {
         e.preventDefault();
         submit();
       }

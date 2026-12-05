@@ -319,10 +319,21 @@ export async function zhidaChat({ system, user, model = ZHIDA_MODEL, timeoutMs =
 
 /* ---------------- 额度查询 ---------------- */
 
-// 查询搜索类额度；未配置密钥返回 null；查询本身不消耗业务额度
+// 项目在用的全部开放平台额度组：搜索两族 + 问题发现（真题选题/回答摘要共用）+ 热榜 + 知乎直答。
+// 后三组有额度查询接口实测记录（docs/产品说明计划书.md §额度），但为防接口扩参异常，整单失败时回退只查搜索两族。
+const QUOTA_API_IDS = 'zhihu_search,global_search,question_discovery,hot_list,zhida_openai';
+const QUOTA_API_IDS_SAFE = 'zhihu_search,global_search';
+
+// 查询全部在用能力的剩余额度；未配置密钥返回 null；查询本身不消耗业务额度
 export async function zhihuQuota() {
   if (!isZhihuConfigured()) return null;
-  const data = await zhihuGet(QUOTA_URL, { APIIDs: 'zhihu_search,global_search' });
+  let data;
+  try {
+    data = await zhihuGet(QUOTA_URL, { APIIDs: QUOTA_API_IDS });
+  } catch {
+    // 扩参被接口拒绝（如不认识的 APIID 整单报错）时回退到历史行为，保住悬浮球可用性
+    data = await zhihuGet(QUOTA_URL, { APIIDs: QUOTA_API_IDS_SAFE });
+  }
   return (Array.isArray(data) ? data : []).map((it) => ({
     apiId: it.APIID,
     apiName: it.APIName,

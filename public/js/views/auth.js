@@ -1,5 +1,5 @@
 // 登录 / 注册页：「使用知乎账号登录」为主推入口（自动建号/进入），用户名密码为折叠的备用方式
-import { api, authApi, setToken } from '../api.js';
+import { api, authApi, setToken, getToken } from '../api.js';
 import { el, esc, toast, kanshan, APP_NAME } from '../ui.js';
 
 export function renderAuth() {
@@ -16,7 +16,7 @@ export function renderAuth() {
       <div class="hero hero-kanshan">
         <div class="hero-text">
           <h1><span class="hl">${APP_NAME}</span> · AI 学习路径规划</h1>
-          <p>面向有明确目标自学者的学习路径规划与学习辅助工具</p>
+          <p>说不清学什么，也能被认真规划：先聊方向，再建路径，用知乎真题检验</p>
         </div>
         ${kanshan('greet', 128, 'hero-mascot', '刘看山跟你打招呼')}
       </div>
@@ -25,6 +25,11 @@ export function renderAuth() {
           <span class="zhihu-logo" aria-hidden="true">知</span>使用知乎账号登录
         </button>
         <p class="zhihu-login-sub">授权后自动创建 / 进入你的学习账户 · 指纹、计划与学习数据仍按账号隔离</p>
+        <p class="zhihu-login-tip">知乎授权页若提示「出错了」：多为知乎账号未绑定手机号（去知乎 App → 设置 → 账号与安全绑定后重试），也可展开下方账号密码方式登录。</p>
+        <button class="btn btn-ghost btn-lg btn-block" id="btn-guest" style="margin-top:12px;">
+          🚀 免注册 · 直接体验完整示例
+        </button>
+        <p class="zhihu-login-sub">点一下就进：自动准备一条含诊断 / 路径 / 测验 / 复盘 / 学习地图的示例计划，数据独立、不影响他人。AI 功能按体验额度限流，注册后解除</p>
         <div id="zhihu-login-hint" class="zhihu-login-hint" style="display:none;"></div>
 
         <details class="auth-alt" id="auth-alt">
@@ -100,6 +105,35 @@ export function renderAuth() {
     }
   }
   zhihuBtn.addEventListener('click', startZhihuLogin);
+
+  /* ---- 免注册体验：评审/路演的最短路径（服务端即时建隔离游客账号 + 注入示例计划）---- */
+  const guestBtn = page.querySelector('#btn-guest');
+  guestBtn.addEventListener('click', async () => {
+    guestBtn.disabled = true;
+    const idleHtml = guestBtn.innerHTML;
+    guestBtn.textContent = '正在准备示例计划…';
+    try {
+      const out = await authApi.guest();
+      setToken(out.token);
+      toast('已进入体验模式：示例计划已就绪，随便点', 'ok');
+      location.hash = '#/home';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    } catch (err) {
+      showErr(err.message);
+    } finally {
+      guestBtn.disabled = false;
+      guestBtn.innerHTML = idleHtml;
+    }
+  });
+
+  /* ---- 一键体验入口：外链写成 https://<站点>/?guest=1 即"打开就进"，评委零操作 ----
+     用 replaceState 清掉参数，避免用户主动登出后又被自动拉回游客态。 */
+  if (new URLSearchParams(location.search).get('guest') === '1' && !zlogin && !getToken()) {
+    const clean = new URL(location.href);
+    clean.searchParams.delete('guest');
+    history.replaceState(null, '', clean.pathname + clean.hash);
+    guestBtn.click();
+  }
 
   // 登录页初始状态：知乎登录是否可用 + 回跳处理
   (async () => {

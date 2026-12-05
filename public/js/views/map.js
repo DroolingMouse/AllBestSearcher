@@ -3,7 +3,7 @@
 // 春·花溪（樱花小鸭）｜夏·海滨（椰湾荷塘）｜秋·枫谷（南瓜橡果红叶）｜冬·雪原（雪松雪人暖窗木屋）
 // 方位按真实经纬度：路径旋转对齐「起点城市 → 终点城市」的真实地理方向；可拖拽旋转、滚轮缩放；支持季节预览
 import { api } from '../api.js';
-import { el, esc, kanshan, toast } from '../ui.js';
+import { el, esc, kanshan, toast, isCoarse } from '../ui.js';
 import { buildClayTrain } from './train.js';
 import { renderTravelCard, travelProgress, openTravelModal } from './travel.js';
 
@@ -179,7 +179,7 @@ export async function renderMapPage(session, navigate, refresh) {
             ${route ? `<span class="chip chip-green">${SEASON_ICONS[autoSeason]} 已完成 ${completed} / ${route.stations.length} 站</span>` : ''}
           </span>
         </h1>
-        <p class="page-sub">选一个想"云游"的省份，看山会把你的学习阶段串成省内的一条小火车路线——每完成一个阶段的复盘，小火车就前进一站，开过的荒地就会长出风景。黏土微缩沙盘按当前季节自动切换 ${SEASON_ICONS[autoSeason]} ${autoSeason} 日主题，可拖拽旋转、滚轮缩放。</p>
+        <p class="page-sub">选一个想"云游"的省份，看山会把你的学习阶段串成省内的一条小火车路线——每完成一个阶段的复盘，小火车就前进一站，开过的荒地就会长出风景。黏土微缩沙盘按当前季节自动切换 ${SEASON_ICONS[autoSeason]} ${autoSeason} 日主题，可拖拽旋转、${isCoarse() ? '双指捏合缩放' : '滚轮缩放'}。</p>
       </div>
 
       <div class="card">
@@ -1460,7 +1460,7 @@ function buildScene(canvas, route, plan, page, session, seasonOverride, terrainH
       // 不做色调映射：旧版 three.js 的背景图不参与色调映射，开了会和被雾化的桌面颜色对不上、露出接缝
       canvas.innerHTML = '';
       canvas.appendChild(renderer.domElement);
-      renderer.domElement.style.cssText = 'width:100%;height:auto;display:block;border-radius:12px;cursor:grab;';
+      renderer.domElement.style.cssText = 'width:100%;height:auto;display:block;border-radius:12px;cursor:grab;touch-action:none;';
 
       const scene = new THREE.Scene();
       const sky = skyTexture(season.skyTop, season.skyBottom);
@@ -2033,21 +2033,43 @@ function buildScene(canvas, route, plan, page, session, seasonOverride, terrainH
       let lastX = 0;
       let downX = 0;
       let downY = 0;
+      // 触屏双指捏合缩放：跟踪活动指针，两指间距比例换算相机距离（与滚轮缩放共用 zoom 通道）
+      const pointers = new Map();
+      let pinchStartDist = 0;
+      let pinchStartZoom = 0;
+      let pinched = false;
       const dom = renderer.domElement;
+      const pinchDist = () => {
+        const [a, b] = [...pointers.values()];
+        return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      };
       const onUp = (e) => {
+        pointers.delete(e.pointerId);
+        if (pointers.size < 2) pinchStartDist = 0;
+        if (!pointers.size) pinched = false;
         dragging = false;
         dom.style.cursor = 'grab';
-        // 点一下（位移 < 6px）算站台点击：拖拽旋转不触发（P1-5）
-        if (e && Math.hypot(e.clientX - downX, e.clientY - downY) < 6) pickStation(e);
+        // 点一下（位移 < 6px、非拖拽/捏合手势）算站台点击：拖拽旋转不触发（P1-5）
+        if (e && e.type !== 'pointercancel' && !pinched && Math.hypot(e.clientX - downX, e.clientY - downY) < 6) pickStation(e);
       };
       dom.addEventListener('pointerdown', (e) => {
-        dragging = true;
-        lastX = e.clientX;
-        downX = e.clientX;
-        downY = e.clientY;
+        pointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+        if (pointers.size === 2) {
+          // 第二根手指落下 → 切入捏合缩放，终止单指旋转与点击判定
+          dragging = false;
+          pinched = true;
+          pinchStartDist = pinchDist();
+          pinchStartZoom = zoom;
+        } else {
+          dragging = true;
+          lastX = e.clientX;
+          downX = e.clientX;
+          downY = e.clientY;
+        }
         dom.style.cursor = 'grabbing';
       });
       window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
 
       // 站台点击 → 找最近的站（站屋顶点投影到屏幕，阈值内即命中）
       const pickStation = (e) => {
@@ -2128,6 +2150,12 @@ function buildScene(canvas, route, plan, page, session, seasonOverride, terrainH
           .catch(() => renderItems([]));
       };
       dom.addEventListener('pointermove', (e) => {
+        if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+        if (pointers.size === 2 && pinchStartDist > 0) {
+          // 手指张开（间距变大）→ 相机拉近（zoom 变小）；捏合则拉远
+          zoom = clamp(pinchStartZoom * (pinchStartDist / pinchDist()), D0 * 0.45, D0 * 1.5);
+          return;
+        }
         if (!dragging) return;
         rotY += (e.clientX - lastX) * 0.005;
         lastX = e.clientX;
@@ -2275,7 +2303,7 @@ function buildScene(canvas, route, plan, page, session, seasonOverride, terrainH
       if (caption) {
         const previewNote = seasonOverride ? '（季节预览）' : '';
         const bridgeNote = crossings.length ? ` · 🌉 木拱桥 ${crossings.length} 座` : '';
-        caption.textContent = `${SEASON_ICONS[season.key]} ${season.key}季黏土沙盘${previewNote}（默认按系统月份切换，${season.particleName}） · 路线：${stations.map((st) => st.place).join(' → ')}${bridgeNote} · 🌱 沙盘生长 ${pctTarget}%（学习/笔记/测验/复盘，每站四格） · 点击站台看这一站的知乎内容 · 拖拽旋转 / 滚轮缩放`;
+        caption.textContent = `${SEASON_ICONS[season.key]} ${season.key}季黏土沙盘${previewNote}（默认按系统月份切换，${season.particleName}） · 路线：${stations.map((st) => st.place).join(' → ')}${bridgeNote} · 🌱 沙盘生长 ${pctTarget}%（学习/笔记/测验/复盘，每站四格） · 点击站台看这一站的知乎内容 · 拖拽旋转 / ${isCoarse() ? '双指捏合缩放' : '滚轮缩放'}`;
       }
     })
     .catch((err) => {

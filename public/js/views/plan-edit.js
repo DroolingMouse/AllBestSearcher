@@ -4,7 +4,7 @@
 // 改动先留在草稿里，点「保存修改」整份提交到 /api/plan/edit（服务端按 id diff 成变更集后统一落地）；可整体放弃。
 // 版面方案见 docs/编辑计划页-版面优化方案.md
 import { api } from '../api.js';
-import { el, esc, toast, showOverlay, hideOverlay, stageStatusChip, masteryLevel, kanshan } from '../ui.js';
+import { el, esc, toast, showOverlay, hideOverlay, stageStatusChip, masteryLevel, kanshan, isCoarse } from '../ui.js';
 import { openTutor } from '../tutor.js';
 
 let seq = 0;
@@ -478,7 +478,7 @@ export function renderPlanEdit(session, navigate, refresh) {
           <button class="btn btn-ghost btn-sm" id="pe-add-cancel" type="button">取消</button>
         </div>
       </div>`;
-    if (addFormOpen) topicsBox.querySelector('.pe-new-name')?.focus();
+    if (addFormOpen && !isCoarse()) topicsBox.querySelector('.pe-new-name')?.focus(); // 触屏不自动弹键盘
     if (suggestPanel && suggestPanel.stageId === s.id) renderSuggestPanel(suggestPanel.topics);
   }
 

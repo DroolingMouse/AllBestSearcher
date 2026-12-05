@@ -371,6 +371,11 @@ export function renderPlanNew(navigate) {
             await enterClarify();
             return;
           }
+          // 内容合规门：禁建类目（医疗/金融/学前教育）就地拦截，停留在 Step1
+          if (g.band === 'blocked') {
+            toast(g.message || '这个方向暂不支持建档', 'err');
+            return;
+          }
           if (g.band === 'mixed') {
             toast('目标偏向大类——诊断中看山会给你挂子方向帮你聚焦', 'ok');
           }
@@ -405,6 +410,12 @@ export function renderPlanNew(navigate) {
         hideOverlay();
         toast('方向还要再聊几句——继续澄清', 'ok');
         await enterClarify();
+        return;
+      }
+      // 权威合规门兜底（seed 路径跳过 Step1 门控时在这里接住）
+      if (out.band === 'blocked') {
+        hideOverlay();
+        toast(out.message || '这个方向暂不支持建档', 'err');
         return;
       }
       setActivePlanId(out.session.id);
