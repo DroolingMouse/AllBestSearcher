@@ -54,13 +54,17 @@ export function renderPlanNew(navigate) {
   } catch {
     /* 草稿损坏按新开始 */
   }
-  // 独立 Clarify 页确认的目标 → 预填为已确认目标
+  // 显式确认的目标（独立 Clarify 页 / 热榜选方向）优先于旧草稿：
+  // 草稿可能是很久前放弃的半程状态，用户刚刚明确选了方向，不该被旧草稿劫持
   try {
     const seed = sessionStorage.getItem(SEED_KEY);
-    if (seed && !restored) {
+    if (seed) {
       state.goal = seed;
       state.goalConfirmed = true;
       state.step = 1;
+      state.phase = 'goal'; // 旧草稿可能停在 clarify 阶段，显式重置
+      restored = false;
+      sessionStorage.removeItem(DRAFT_KEY);
     }
     if (seed) sessionStorage.removeItem(SEED_KEY);
   } catch {

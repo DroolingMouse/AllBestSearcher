@@ -86,8 +86,8 @@ function renderSidebar() {
 
   const stage = currentStage();
   const stageReady = Boolean(session?.plan?.stages?.length);
-  const navItem = (href, icon, label, { disabled = false, active = false, badge = '' } = {}) => `
-    <a class="nav-item ${active ? 'active' : ''} ${disabled ? 'is-disabled' : ''}" href="${disabled ? 'javascript:void(0)' : href}"
+  const navItem = (href, icon, label, { disabled = false, active = false, badge = '', cls = '' } = {}) => `
+    <a class="nav-item ${cls} ${active ? 'active' : ''} ${disabled ? 'is-disabled' : ''}" href="${disabled ? 'javascript:void(0)' : href}"
        ${disabled ? 'title="先生成学习路径后可用"' : ''}>
       <span class="icon">${icon}</span>${label}${badge ? `<span class="nav-badge">${badge}</span>` : ''}
     </a>`;
@@ -138,12 +138,13 @@ function renderSidebar() {
     </a>`;
 
   sidebar.innerHTML = `
-    <div class="logo">
-      <div class="logo-badge">${kanshan("greet", 38, "logo-mascot", "刘看山")}</div>
-      <div>
-        <div class="logo-name">${APP_NAME}</div>
-        <div class="logo-sub">AI 学习路径规划</div>
-      </div>
+    <div class="side-scroll">
+      <div class="logo">
+        <div class="logo-badge">${kanshan("greet", 38, "logo-mascot", "刘看山")}</div>
+        <div>
+          <div class="logo-name">${APP_NAME}</div>
+          <div class="logo-sub">AI 学习路径规划</div>
+        </div>
         ${themeBtn}
       </div>
       <div class="side-switch">
@@ -152,7 +153,9 @@ function renderSidebar() {
       </div>
       ${navGroup('loop', '学习闭环', [
         navItem('#/dashboard', '📊', '数据看板', { active: hash.startsWith('#/dashboard'), disabled: !session?.plan }),
-        navItem('#/stages', '📋', '阶段详情', { active: hash.startsWith('#/stages') || hash.startsWith('#/plan'), disabled: !session?.plan }),
+        navItem('#/stages', '📋', '阶段详情', { active: hash.startsWith('#/stages') || (hash.startsWith('#/plan') && !hash.startsWith('#/plan/edit')), disabled: !session?.plan }),
+        // 编辑路由下标出所在位置：「阶段详情 → ✎ 编辑计划」子项（树形引导线）
+        ...(hash.startsWith('#/plan/edit') ? [navItem('#/plan/edit', '✎', '编辑计划', { active: true, cls: 'nav-sub' })] : []),
         navItem(stage ? `#/learn/${stage.id}` : '#/home', '📖', `笔记及学习${stageLabel}`, { active: hash.startsWith('#/learn'), disabled: !stageReady }),
         navItem(stage ? `#/quiz/${stage.id}` : '#/home', '✏️', `测验${stageLabel}`, { active: hash.startsWith('#/quiz'), disabled: !stageReady })
       ].join(''), inLoop(hash))}
@@ -167,6 +170,7 @@ function renderSidebar() {
         navItem('#/assets/map', '🗺️', '学习地图', { active: hash.startsWith('#/assets/map'), disabled: !session?.plan }),
         navItem('#/assets/album', '📷', '相册', { active: hash.startsWith('#/assets/album') })
       ].join(''), inAssets(hash))}
+    </div>
     <div class="user-block" id="user-block" title="查看我的主页">
       <div class="avatar">${esc((currentUser?.nickname || currentUser?.username || '？').slice(0, 1).toUpperCase())}</div>
       <div class="info">
@@ -263,6 +267,38 @@ function navigate(hash) {
   else location.hash = hash;
 }
 
+/* ---- 全局返回：应用内导航栈 + 返回胶囊 ----
+   只记录登录后的真实视图跳转（auth 守卫与 location.replace 的中转不记）；
+   返回时弹出栈顶，栈空兜底回首页；回退本身不压栈，避免来回振荡 */
+const navStack = [];
+let lastHash = '';
+let backBtn = null;
+
+function goBack() {
+  const prev = navStack.pop() || '#/home';
+  lastHash = '';
+  navigate(prev);
+}
+
+function updateBackBtn() {
+  if (!backBtn) return;
+  const view = (location.hash || '#/home').replace('#/', '').split('/')[0].split('?')[0];
+  const show = getToken() && view !== 'home' && view !== 'auth';
+  backBtn.style.display = show ? '' : 'none';
+}
+
+function initGlobalBack() {
+  backBtn = document.createElement('button');
+  backBtn.id = 'global-back';
+  backBtn.className = 'global-back';
+  backBtn.type = 'button';
+  backBtn.title = '返回上一页';
+  backBtn.textContent = '← 返回';
+  backBtn.addEventListener('click', goBack);
+  document.body.appendChild(backBtn);
+  updateBackBtn();
+}
+
 async function route() {
   const hash = location.hash || '#/home';
   const parts = hash.replace('#/', '').split('/');
@@ -288,6 +324,14 @@ async function route() {
     location.replace('#/home');
     return;
   }
+
+  // 记录应用内导航轨迹（返回按钮用）：中转替换跳转不经过这里
+  if (lastHash && lastHash !== hash) {
+    navStack.push(lastHash);
+    if (navStack.length > 40) navStack.shift();
+  }
+  lastHash = hash;
+  updateBackBtn();
 
   // 每次路由都拉取最新状态，避免会话变更后使用旧数据渲染
   try {
@@ -362,6 +406,7 @@ async function route() {
 async function boot() {
   initTheme();
   initTutor();
+  initGlobalBack();
   if (!getToken() && !location.hash) location.replace('#/auth');
   window.addEventListener('hashchange', route);
   await route();
