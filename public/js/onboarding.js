@@ -72,14 +72,15 @@ export function maybeShowOnboarding(user) {
 export function openOnboarding({ firstRun = false } = {}) {
   if (document.querySelector('.ob-mask')) return;
   let step = 0;
+  const opener = document.activeElement;
 
   const mask = el(`
     <div class="modal-mask ob-mask">
-      <div class="modal ob-modal">
+      <div class="modal ob-modal" role="dialog" aria-modal="true" aria-labelledby="ob-title">
         <div class="ob-stage">${kanshan(STEPS[0].gif, 132, '', '看山带你逛')}</div>
         <div class="ob-body">
           <div class="ob-step-icon">${STEPS[0].icon}</div>
-          <h3 class="ob-title">${esc(STEPS[0].title)}</h3>
+          <h3 class="ob-title" id="ob-title" tabindex="-1">${esc(STEPS[0].title)}</h3>
           <p class="ob-text">${esc(STEPS[0].text)}</p>
           ${STEPS[0].tips.length ? `<ul class="ob-tips">${STEPS[0].tips.map((t) => `<li>💡 ${esc(t)}</li>`).join('')}</ul>` : ''}
         </div>
@@ -96,17 +97,35 @@ export function openOnboarding({ firstRun = false } = {}) {
       </div>
     </div>`);
   document.body.appendChild(mask);
+  mask.querySelector('#ob-title').focus();
 
   const close = () => {
     mask.remove();
     document.removeEventListener('keydown', onKey);
+    const focusTarget = opener instanceof HTMLElement && opener !== document.body && opener.isConnected
+      ? opener : document.getElementById('main');
+    focusTarget.focus();
     if (firstRun) {
       // 看过即算（跳过 / Esc / 逐步看完都算），失败静默——下次登录还会再看到
       api.setOnboarded().catch(() => {});
     }
   };
   const onKey = (e) => {
-    if (e.key === 'Escape') close();
+    if (e.key === 'Escape') {
+      close();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const controls = [...mask.querySelectorAll('button:not(:disabled), a[href]')];
+    const first = controls[0];
+    const last = controls.at(-1);
+    if (e.shiftKey && (document.activeElement === first || !controls.includes(document.activeElement))) {
+      e.preventDefault();
+      last?.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first?.focus();
+    }
   };
   document.addEventListener('keydown', onKey);
   mask.addEventListener('click', (e) => {
@@ -169,6 +188,7 @@ export function openOnboarding({ firstRun = false } = {}) {
     mask.querySelector('[data-ob="prev"]').disabled = step === 0;
     const next = mask.querySelector('[data-ob="next"]');
     next.textContent = step === STEPS.length - 1 ? (firstRun ? '🚀 开始学习之旅' : '完成') : '下一步';
+    mask.querySelector('#ob-title').focus();
   };
 
   mask.querySelectorAll('[data-ob]').forEach((btn) => {

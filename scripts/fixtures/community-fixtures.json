@@ -1,0 +1,610 @@
+{
+  "meta": {
+    "builtAt": "2026-12-06T09:18:37.188Z",
+    "note": "questionAnswers 返回的 {status, items, total} 原样落盘；excluded 非 null 的题不参与 A/B",
+    "quotaBefore": [
+      {
+        "apiId": "zhihu_search",
+        "apiName": "知乎搜索",
+        "total": 5000,
+        "used": 54,
+        "remaining": 4946
+      },
+      {
+        "apiId": "global_search",
+        "apiName": "全网搜索",
+        "total": 5000,
+        "used": 17,
+        "remaining": 4983
+      },
+      {
+        "apiId": "question_discovery",
+        "apiName": "问题发现",
+        "total": 100,
+        "used": 6,
+        "remaining": 94
+      },
+      {
+        "apiId": "hot_list",
+        "apiName": "热榜",
+        "total": 100,
+        "used": 1,
+        "remaining": 99
+      },
+      {
+        "apiId": "zhida_openai",
+        "apiName": "直答",
+        "total": 100,
+        "used": 1,
+        "remaining": 99
+      }
+    ],
+    "quotaAfter": [
+      {
+        "apiId": "zhihu_search",
+        "apiName": "知乎搜索",
+        "total": 5000,
+        "used": 54,
+        "remaining": 4946
+      },
+      {
+        "apiId": "global_search",
+        "apiName": "全网搜索",
+        "total": 5000,
+        "used": 17,
+        "remaining": 4983
+      },
+      {
+        "apiId": "question_discovery",
+        "apiName": "问题发现",
+        "total": 100,
+        "used": 6,
+        "remaining": 94
+      },
+      {
+        "apiId": "hot_list",
+        "apiName": "热榜",
+        "total": 100,
+        "used": 1,
+        "remaining": 99
+      },
+      {
+        "apiId": "zhida_openai",
+        "apiName": "直答",
+        "total": 100,
+        "used": 1,
+        "remaining": 99
+      }
+    ],
+    "retry": {
+      "at": "2026-12-06T09:20:06.177Z",
+      "reason": "首拉 4 题遭 30001 频率限流（被拒请求不计额度）；单轮间隔 20s 重试，遵守官方频次要求",
+      "quotaBefore": [
+        {
+          "apiId": "zhihu_search",
+          "apiName": "知乎搜索",
+          "total": 5000,
+          "used": 68,
+          "remaining": 4932
+        },
+        {
+          "apiId": "global_search",
+          "apiName": "全网搜索",
+          "total": 5000,
+          "used": 17,
+          "remaining": 4983
+        },
+        {
+          "apiId": "question_discovery",
+          "apiName": "问题发现",
+          "total": 100,
+          "used": 12,
+          "remaining": 88
+        },
+        {
+          "apiId": "hot_list",
+          "apiName": "热榜",
+          "total": 100,
+          "used": 1,
+          "remaining": 99
+        },
+        {
+          "apiId": "zhida_openai",
+          "apiName": "直答",
+          "total": 100,
+          "used": 1,
+          "remaining": 99
+        }
+      ],
+      "quotaAfter": [
+        {
+          "apiId": "zhihu_search",
+          "apiName": "知乎搜索",
+          "total": 5000,
+          "used": 68,
+          "remaining": 4932
+        },
+        {
+          "apiId": "global_search",
+          "apiName": "全网搜索",
+          "total": 5000,
+          "used": 17,
+          "remaining": 4983
+        },
+        {
+          "apiId": "question_discovery",
+          "apiName": "问题发现",
+          "total": 100,
+          "used": 15,
+          "remaining": 85
+        },
+        {
+          "apiId": "hot_list",
+          "apiName": "热榜",
+          "total": 100,
+          "used": 1,
+          "remaining": 99
+        },
+        {
+          "apiId": "zhida_openai",
+          "apiName": "直答",
+          "total": 100,
+          "used": 1,
+          "remaining": 99
+        }
+      ]
+    }
+  },
+  "drafts": {
+    "d01m": {
+      "domain": "pandas 数据清洗",
+      "queryTitle": "如何用 pandas 批量处理 Excel 里的缺失值和重复值？",
+      "matchedTitle": "如何用Python自动化处理Excel表格中的重复数据?",
+      "matchDice": 0.346,
+      "questionUrl": "https://www.zhihu.com/question/1891812856208541176",
+      "excluded": null,
+      "community": {
+        "status": "ok",
+        "items": [
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/1891812856208541176/answer/1892077189257748684",
+            "summary": "一、Excel 表格读入优化1. 推荐将 Excel 转为 CSVExcel 文件读写慢，尤其是 .xlsx 格式。将其转成 .csv 后处理会更快： import pandas as pd df = pd.read_csv('your_file.csv') 2. 如果必须读取 Excel可以指定更快的引擎： df = pd.read_excel('your_file.xlsx', engine='openpyxl') 二、高效去重方法对比方法一：使用 drop_duplicates()（基础方法） df_dedup = df.drop_duplicates() 适用于小中型数据集，但对大表性能有限。 …"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/1891812856208541176/answer/2028530341996929231",
+            "summary": "处理Excel里的重复数据其实没那么玄乎，你只需要用Python把那些重复的行抓出来扔一边，剩下的就是干净的了 第一招是直接用pandas的duplicated函数来标记完全重复的行，这招特别适合你那种整行都一样的情况，比如客户名单里同一个人的电话地址全重复了，直接drop掉就行，代码一行搞定。你可以试着在代码里加个新列叫“是否完全重复”，然后把重复次数统计一下，看看哪个客户被录入了多少遍。 [图片] 第二招是针对那些看似不同但实质重复…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/1891812856208541176/answer/2110399308965193152",
+            "summary": "先别换库。把「读 Excel、去重、写 Excel」分开计时。10 万行只说明表有多大，还不能说明慢在 drop_duplicates()。比如你原来只记了整个脚本的时间，三步里只要有一步慢，看起来就像去重慢。 在原有脚本的三步前后加时间点就行。下面拿「订单号＋行号」举例：同一个订单能有多条明细，不能只看订单号删。把列名和路径换成你自己的；如果你要识别的是整行完全相同，去掉 subset 参数。 import pandas as pd from pathlib import P…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/1891812856208541176/answer/2028517147517665792",
+            "summary": "使用\"小猿py-Excel 魔法PY\"，直接在Excel里面使用Python的插件"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/1891812856208541176/answer/1891913345994572936",
+            "summary": "你可以试试这是代码。 import pandas as pd # 读取Excel文件 input_path = \"原始数据.xlsx\" df = pd.read_excel(input_path) # 去重逻辑（以下三种方式任选其一） # 1. 删除所有列完全重复的行 df_cleaned = df.drop_duplicates() # 2. 根据指定列去重（保留首次出现） # df_cleaned = df.drop_duplicates(subset=[\"姓名\", \"邮箱\"], keep=\"first\") # 3. 标记重复行（不删除） # df[\"是否重复\"] = df.duplicated(subset=[\"姓名\"],…"
+          }
+        ],
+        "total": 5,
+        "cachedAt": 0
+      }
+    },
+    "d02m": {
+      "domain": "Python 基础",
+      "queryTitle": "Python 的列表和元组有什么区别？什么时候该用哪个？",
+      "matchedTitle": "Python 的列表和元组该怎么区分使用?",
+      "matchDice": 0.585,
+      "questionUrl": "https://www.zhihu.com/question/2099100912836939811",
+      "excluded": null,
+      "community": {
+        "status": "ok",
+        "items": [
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/2099100912836939811/answer/2099583490937435316",
+            "summary": "列表：可以修改，适合存储经常变化的数据。 \t•\t元组：创建后不能修改，适合存储固定不变的数据。 下面结合代码给你讲解。 一、列表和元组的区别 对比项目\t列表 list\t元组 tuple 定义符号\t[]\t() 是否可以修改\t可以\t不可以 是否可以增加元素\t可以\t不可以 是否可以删除元素\t可以\t不可以 是否可以重复元素\t可以\t可以 是否支持索引\t支持\t支持 是否支持切片\t支持\t支持 是否可以遍历\t可以\t可以 二、列表 list 怎么使用？ 列表适合存储…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/2099100912836939811/answer/2099472131142718970",
+            "summary": "我自己学Python的时候也纠结过这个问题。简单说，元组是定死的、不能变的列表。比如我记录坐标点，用元组 (x, y) 就很好。因为坐标不会随便变，而且元组还能当字典的键来用。我做过一个小游戏，需要记录地图上的固定位置，这时候用元组就很合适。列表呢，主要是用来装那些会变来变去的东西。比如我写爬虫，爬到的数据先放列表里，可能还要增删排序。你要是用元组，数据一进来就锁死了，后面处理起来特别麻烦。还有就是函数返回多…"
+          }
+        ],
+        "total": 2,
+        "cachedAt": 0
+      }
+    },
+    "d03m": {
+      "domain": "SQL 查询优化",
+      "queryTitle": "SQL 里 JOIN 和子查询怎么选？性能差在哪里？",
+      "matchedTitle": "慢 SQL 优化思路是什么?",
+      "matchDice": 0,
+      "questionUrl": "https://www.zhihu.com/question/484029728",
+      "excluded": null,
+      "community": {
+        "status": "ok",
+        "items": [
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/484029728/answer/1989625439875002848",
+            "summary": "排查过几十次线上慢查询，总结一下套路。 先找到慢SQL很多人上来就说”优化”，但连哪条SQL慢都不知道。 开启慢查询日志：SET GLOBAL slow_query_log = 'ON'; SET GLOBAL long_query_time = 1; -- 超过1秒算慢 SET GLOBAL log_queries_not_using_indexes = 1; -- 没用索引的也记录日志分析用 mysqldumpslow：mysqldumpslow -s t -t 10 /var/log/mysql/slow.log # 输出示例 # Count: 156 Time=3.21s (500s) Lock=0.00s (0s) Rows=…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/484029728/answer/3501143366",
+            "summary": "sql优化是一个大家都比较关注的热门话题，无论你在面试，还是工作中，都很有可能会遇到。 如果某天你负责的某个线上接口，出现了性能问题，需要做优化。那么你首先想到的很有可能是优化sql语句，因为它的改造成本相对于代码来说也要小得多。 最近无意间获得一份BAT大厂大佬写的刷题笔记，一下子打通了我的任督二脉，越来越觉得算法没有想象中那么难了。 [BAT大佬写的刷题笔记，让我offer拿到手软]( 这位BAT大佬写的Leetcode刷题…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/484029728/answer/3527307110",
+            "summary": "SQL优化，算是数据库优化的一个子集。 因此，吹大牛的候选人简历上，会赫然写着”擅长MySQL数据库优化“，而吹小牛的候选人简历上，往往会写”擅长SQL优化“。 但结局是殊途同归的，就是当问他们用什么方式做的优化，他们都会说上三个字：”加索引“。 当然，好一点儿的会说可以加联合索引，它有最左前缀匹配原则（8.0以后的版本就不完全对了）之类的，还能说说覆盖索引。 那么，我的这篇文章，就好好聊聊这个面试话题。 首先，…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/484029728/answer/3161024184",
+            "summary": "整理了SQL的调优思路，并且附几个经典案例分析。 1.慢SQL优化思路慢查询日志记录慢SQLexplain分析SQL的执行计划profile 分析执行耗时Optimizer Trace分析详情确定问题并采用相应的措施1.1 慢查询日志记录慢SQL如何定位慢SQL呢、我们可以通过 慢查询日志来查看慢SQL。默认的情况下呢，MySQL数据库是不开启慢查询日志（slow query log ）呢。所以我们需要手动把它打开。查看下慢查询日志配置，我们可以使用 show variables like 'sl…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/484029728/answer/2104172947686561019",
+            "summary": "拿到一条慢 SQL，第一件事是 EXPLAIN。不用猜不用看代码逻辑，先看执行计划，90% 的问题看一眼 EXPLAIN 结果就知道原因了。重点看几个字段： type 如果是 ALL 说明全表扫描了，这是最常见的慢查询原因，rows 估算扫描行数，这个值和实际表的数据量一比，就知道有没有命中索引。Extra 里出现 Using filesort 或者 Using temporary 也要注意，一个是排序没走索引，一个是产生了临时表。大部分慢 SQL 优化下来，病因就集中在几类。 …"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/484029728/answer/2102504342959952665",
+            "summary": "直接说结论：慢 SQL 优化思路，第一步不是开 slow log，也不是先 kill 会话。线上喊「慢」时，先看会话状态，把问题分进三支—— 执行慢、被锁堵住、资源不够——再下钻。很多所谓慢查询，其实是锁等待或连接打满被误报成慢。这个问题下常见说法是：打开 slow log / EXPLAIN，找出最慢的那条 SQL，加索引或改 SQL。这个方向没错，但只覆盖了「会话真的在跑、而且锁等待很少」那一支。值班现场更常见的是：监控喊慢、业务喊超时，…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/484029728/answer/2733434029",
+            "summary": "延时任务在很多场景都会遇到，经典的案例就是用户抢购商品时，下单后未付款，订单超时自动取消；再比如一些业务需要延迟固定时间处理，比如老师给学生上传的作业点评后，可以选择在固定的时间点发布给学生看，也可以打回学生上传的作业，但是不是立即打回，而是间隔一定时间（如10分钟）后打回。这些场景下业务执行都是和时间有关联的，都属于延时任务处理场景,本文分析几种常见处理方案 后台线程定时轮询 定时任务执行分为单体…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/484029728/answer/1993972126512857114",
+            "summary": "SQL优化三板斧：精简之道、驱动为王、集合为本公元2016年8月1日晚上，朋友圈流行着这样一个段子：特想摸清台风“妮妲”的威力有多大，一专业人士说：只须一句话就能让你深刻理解。遂追问，答曰：“就连华为都通知放假了？”感谢“妮妲”，让深圳这座高速运转的城市在星期二这天暂停了；感谢“妮妲”，让我这个来深10年，为生活奔波劳顿的人也能倚在窗前，眼观疾风骤雨之变，心游惊涛骇浪之中。妮妲走了，SQL来了8月3日，一同事转…"
+          }
+        ],
+        "total": 8
+      },
+      "retryNote": "首拉遭 30001 频率限流（未计额度），间隔 20s 后单轮重试成功"
+    },
+    "d04m": {
+      "domain": "机器学习入门",
+      "queryTitle": "为什么会过拟合？训练集和测试集划分要注意什么？",
+      "matchedTitle": "为什么训练数据量少时,会出现过拟合现象?过拟合现象的根源是什么?",
+      "matchDice": 0,
+      "questionUrl": "https://www.zhihu.com/question/521511531",
+      "excluded": null,
+      "community": {
+        "status": "ok",
+        "items": [
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/521511531/answer/3111201279",
+            "summary": "小明今天上课和同桌讲小话，被老师请了家长。家长把小明打了一顿。但是打得不重，于是小明下次还敢 ——学习率太低，步长太短，啥也没学到，欠拟合。 第二次，家长决定加大力度，小明决定以后讲小话时注意观察，不能被老师发现。如果还被发现，一定是自己的聊天动作不够隐蔽 ——学习率正常，但是陷入了局部最优陷阱。 于是老师和家长采用多种方式监控，让再隐蔽的小动作都会被揪住痛打，于是小明不敢讲小话了 ——不改动模型只…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/521511531/answer/2994412626",
+            "summary": "老师给你们三个人划重点，一个月后考试。 老师给大壮划了一页纸，给小美划了一本书，给你划了个图书馆。大壮回去把这张纸背了一个月，每个字都看烂了，到了见第一个字能说出最后一个字的程度，觉得成竹在胸。 小美顺顺利利把这一本书看完了，吃透了，虽然背不下来，但知识都掌握了，觉得大差不差。 你只能去图书馆，每天看几百本书，用量子波动读书法囫囵吞枣瞄个大概，觉得事在人为。 考试当天。 大壮拿着题傻眼了，有几道题是…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/521511531/answer/2996451173",
+            "summary": "这是因为在训练数据较少的情况下，模型很容易记住每一个训练样本的细节，而忽略了样本之间的共性，从而导致模型在未知数据上的泛化能力降低。过拟合现象的根源在于模型的复杂度过高，模型拟合了训练数据中的噪声和随机性，而这些噪声和随机性在未知数据中并不存在，因此导致模型在未知数据上的表现不佳。 总结起来就一句话：过拟合就是把样本中的所有信息拟合的太好了。 看一个例子就懂了。 这是正常的线性拟合。 [图片] 用一根直线尽可…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/521511531/answer/3140305654",
+            "summary": "这个问题，每次面试，我都会问。但做AI越久，我觉得这个问题越复杂。我抛出一些问题欢迎大家探讨. [图片] 传统机器学习理论都是认为模型参数多，数据少，会发生过拟合，如上图所示。但这里面问题很多，例如著名的double descent，参数量增加，过拟合还减弱了。 [图片] 另外一个问题，数据少，但只过一遍会过拟合吗？ 大多数情况显然也不会，传统理论都认为这种情况恐怕是欠拟合 更进一步，传统理论都是讨论全局梯度下降，所以会直接拟合出最上…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/521511531/answer/2994567182",
+            "summary": "一、 过拟合的指的是： 模型得到的统计规律不具有代表性。学习到的内容很多只是噪音。 一个形象但不严谨的描述是，说一个模型过拟合 ，就像是说一个人爱钻牛角尖 ，喜欢拿小概率的事件做为依据。比如我们谈到如何养生，常说多喝水对身体好 ，钻牛角的人可能会说，我身边有一个人喝水就呛死了，所以多喝水会增加呛死的概率。。 相似的，在信贷风控中判断是否会逾期的分类任务，模型在数据里面发现银行卡尾数小于2用户有10个人里面…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/521511531/answer/3118822823",
+            "summary": "你教孩子整数乘法，然后出了一张卷子考他各种乘法，根据他卷面分数来评估他有没有学会。你教他的时候举的例子都是一百以内的，你出的卷子也都是一百以内的乘法，你以为他能学会规律，一万以上的乘法自然而然就会了。你教了几天，终于他卷子能把把满分了。正确率比隔壁家孩子高，你很开心。 但是他其实根本不会一万以上乘法，他把一百以内的乘法全尼玛背下来了。这就是过拟合了"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/521511531/answer/2994472026",
+            "summary": "什么是过拟合过拟合（overfitting）是指机器学习模型在训练数据上表现良好，但在测试数据上的泛化性能较差的情况。 2. 产生过拟合的原因 过拟合通常是因为模型过于复杂，参数过多，或者训练数据量不足等因素导致的。在过拟合的情况下，模型会过度记忆训练数据中的噪声和细节，而忽略了数据的本质特征和规律，从而导致模型的泛化性能下降。 举个例子： 想要训练一个CV模型，根据图片分辨猫和狗； 如这个问题所假设，我们的训练集…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/521511531/answer/2994489438",
+            "summary": "过拟合的意思就是，你只谈过一次恋爱，遇到个渣男，脑子里建模输入变量“性别男”，输入结论“渣”，训练模型后，模型得出结论：性别男都不是好东西。这就是样本过少导致模型过拟合了。 当然我也不是说鼓励大家去谈有统计学意义的恋爱。"
+          }
+        ],
+        "total": 8,
+        "cachedAt": 0
+      }
+    },
+    "d05m": {
+      "domain": "CSS Flex 布局",
+      "queryTitle": "flex 布局里 justify-content 和 align-items 分别控制什么？",
+      "matchedTitle": "前端开发为什么要使用flex布局?",
+      "matchDice": 0.208,
+      "questionUrl": "https://www.zhihu.com/question/620420384",
+      "excluded": null,
+      "community": {
+        "status": "ok",
+        "items": [
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/620420384/answer/86765161818",
+            "summary": "当然是因为好用。界面布局的核心是 线性布局，大线性布局套小线性布局。传统的CSS布局就是以线性布局为核心的，块级元素是一个方向，行内元素是另一个方向。可惜不好用，非常常见的布局场景都需要写得很复杂，用各种奇技淫巧。Flex布局提供了实现线性布局的既强大又简单的写法。Flex布局把线性布局简化成了四大要素：容器，元素，主轴，交叉轴。 容器就是某个线性布局的根节点。容器的子节点们成为线性布局的一个个元素，被摆在…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/620420384/answer/3244260178",
+            "summary": "Flex Layout 在web中的布局可以更加灵活方便，目前主流浏览器的兼容性也足够好，table 表格，float 浮动太死板，现代前端框架都已经弃用，一些前端模块插件提供的快速布局对flex也是很多，grid概念又太新，兼容性不够。 [图片] 弹性布局： [图片] 使用calc css计算很方便设置宽度 [图片] 可横向和纵向，伸缩都容易适配，在响应式布局中更加友好对齐方便： 值CSSstartalign-self: flex-startcenteralign-self: centerendalign-self: flex-endbaselineali…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/620420384/answer/3195919555",
+            "summary": "flex布局最开始就是为了动态响应吧，当网页要适配各种各样大小的屏幕，特别是手机屏幕又加入之后，变得越来越困难。 弹性布局中利用相对概念可以有效的适应响应式布局。控制同一列中不同元素的大小，并利用flew-grow等参数使得某个元素可以根据父级容器的大小动态扩充，对于侧边栏，顶部菜单靠右等情况都能够比较容易处理。再结合@media就能更好的适应多种屏幕。 算是原来常见的float、absolute/relative等位置设置方法的一个更…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/620420384/answer/3195926887",
+            "summary": "Flex布局是CSS3中的一个新技术，它可以使网页布局更加灵活，更容易实现响应式设计。Flex布局的优点包括： 1. 简单易学：Flex布局的语法非常简单，容易上手，对于计算机小白来说也能轻松学会。 2. 弹性伸缩：Flex布局可以根据容器的大小自动调整子元素的大小和位置，从而实现弹性伸缩。 3. 易于对齐：Flex布局可以通过简单的属性实现子元素之间的对齐方式，从而方便地实现各种复杂的布局效果。 4. 兼容性好：Flex布局在现代浏览器…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/620420384/answer/3198926473",
+            "summary": "能用flex实现的，就绝不考虑其他方式，flex用熟一把梭，关机、起身、下班回家。"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/620420384/answer/3521125255",
+            "summary": "美的事物，大家都喜欢。一个网站的外观和交互体验直接关系到用户的留存率和满意度。而要让网站从众多网站中脱颖而出，实现瞬间吸引用户眼球的效果，掌握并巧妙运用前端开发中的两大利器——弹性布局（Flexbox）与动画（Animations），无疑是提升网站魅力的关键所在。一、弹性布局：灵活布局，一“布”到位弹性盒子模型（Flexible Box Layout Module，简称Flexbox）是CSS3中引入的一种布局模式，它彻底改变了我们处理页面布局的方…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/620420384/answer/93292927751",
+            "summary": "前端开发中使用Flexbox（Flexible Box Layout）的原因可以归结为以下几个关键点： 灵活的布局控制：线性排列：Flexbox允许元素在水平或垂直方向上轻松排列，无需复杂的定位和浮动设置。强大的对齐功能：自动对齐：通过justify-content和align-items属性，可以方便地水平和垂直居中子元素，简化了传统的文本对齐方法。响应式设计支持：适应性布局：Flexbox能够根据容器大小自动调整内部元素的排列方式和间距，非常适合在不同屏幕…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/620420384/answer/3275674074",
+            "summary": "弹性的，不固定尺寸的元素可以弹起来。"
+          }
+        ],
+        "total": 8,
+        "cachedAt": 0
+      }
+    },
+    "d06m": {
+      "domain": "Git 团队协作",
+      "queryTitle": "git merge 和 git rebase 有什么区别？团队协作该用哪个？",
+      "matchedTitle": "在开发过程中使用 git rebase 还是 git merge,优缺点分别是什么?",
+      "matchDice": 0.459,
+      "questionUrl": "https://www.zhihu.com/question/36509119",
+      "excluded": null,
+      "community": {
+        "status": "ok",
+        "items": [
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/36509119/answer/1990894567",
+            "summary": "rebase 和 merge 不是二选一的关系，要协同使用，毕竟作者设计出两个命令不是让你挑一个来用的。 一个最简单的模型，从 master 分支 checkout 出几个本地 feature 分支，你或者你的团队在协同开发某个 feature-a 时，可能别人已把 feature-b 的代码 merge 回 master 了，所以应该及时将 master 的改动 rebase 到你的本地分支，顺便 fix conflicts。即： $ git switch feature-a $ git rebase master fix conflicts... $ git reba…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/36509119/answer/131513261",
+            "summary": "搞清楚这个问题首先要搞清楚merge和rebase背后的含义。 先看merge，官方文档给的说明是： git-merge - Join two or more development histories together 顾名思义，当你想要两个分支交汇的时候应该使用merge。 根据官方文档给的例子，是master merge topic，如图： A---B---C topic / \\ D---E---F---G---H master 然而在实践中，在H这个commit上的merge经常会出现merge conflict。为了避免解决冲突的时候引入一些不必要的问题，…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/36509119/answer/2949504859",
+            "summary": "每开发一个新功能，就会新起一个 git 分支，只做这一件事。 开发过程中，随意 commit push，只要在这个新的分支上就行。 开发完成，测试没问题了，切回 master 分支，拉取 master 的最新代码。 切回开发分支，git rebase -i master。 从第二个 pick 开始，把所有 pick 都改成 s，比如一共有 15 个 commit，1 到 15 行都是 pick 大头的，在 vim 里，按冒号，然后输入「2,15s/pick/s/g」，把第 2 个到第 15 个 pick 都改成 s，这样…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/36509119/answer/2949817492",
+            "summary": "业务决定了业务流程，业务流程决定了开发流程，开发流程决定了工具。所以这本质上是个业务问题，不是技术问题。 传统的客户端软件，好像十多年前的 Windows 和 Office 这样的，对应的是传统的 Git Flow 。使用这种流程，意味着接受多个长期并存的分支，因此分支之间的 merge 无法避免，只有 merge 支持两个或以上分支的合并，rebase 不可能有多个分支。传统客户端软件适应这样的开发流程，因为它们的发布流程和商业模式就是如此。…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/36509119/answer/131529700",
+            "summary": "编辑说明：这个答案目前还有人点赞，所以想要完善下，之前的答案有些问题。添加上图片，让说明更加直观。截图来自于网站 Learn Git Branching 。因为Git是分布式的并且本地仓库和远程仓库可以看作一个整体，所以将本地分支和服务器上的分支显示在同一张图上做说明。本地分支是master，服务器分支是server_ma。不管用什么风格的操作流程来整合你的本地分支，最终，服务器上的目标分支是要和本地分支做一次类似于fast-forward merge…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/36509119/answer/1997073736",
+            "summary": "多人协同工作应该用 merge，一个人写代码可以用 rebase。 merge会产生分支，然而从版本管理的角度，多人的工作本来就应该位于不同的分支。单纯为了线条好看而扭曲了实际开发过程中的事实，并不是可取的行为。 如果需要merge，本来就是因为在你提交之前有别人修改了代码，那么别人的代码事实上确实就是与你并行修改。从流程上讲，别人的代码与你并行修改，并且同时都基于某个早先的基线版本，那么这样的两组修改就确实应该位于不…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/36509119/answer/2947499921",
+            "summary": "git当初的一大设计失误就是 pull 的时候默认是 merge，而不是 rebase，这就导致一众没有洁癖的人用 merge remote branch ... 污染仓库提交历史。 merge 是 merge，是你把新 feature 合并过去的时候需要用的，而不是把远程的新 commit 合并到你新开发的代码。仓库应该是一根主线，其他的分支都围绕着主线，而不是几根主线互相绕来绕去。为了避免这个问题，建议统一设置： git config --global pull.rebase true如果你新开发的功能…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/36509119/answer/2592583168",
+            "summary": "我反对 @pansz ，多人协作更应该用 rebase二十个人在那翻来覆去 merge, 堪称地狱绘图, log 就完全没法看了, 基本报废 人多应该在主干上禁止 merge, 有个专门的策略叫线性历史(Linear History) 你可以在 Github 上看到这个选项, 可以禁止不小心 merge 到主干. [图片] 线性历史并不禁止 merge, 只是禁止 merge 到主干. 线性历史有两个主要分支, 一个叫 main, 一个叫 dev 所有其他的分支都从 main 分裂出去, 然后合并(merge/rebase/squash)…"
+          }
+        ],
+        "total": 8
+      },
+      "retryNote": "首拉遭 30001 频率限流（未计额度），间隔 20s 后单轮重试成功"
+    },
+    "d07m": {
+      "domain": "Excel 查找函数",
+      "queryTitle": "VLOOKUP 和 XLOOKUP 有什么区别？多条件查找怎么做？",
+      "matchedTitle": "XLOOKUP的推出对VLOOKUP意味着什么?两者有什么区别?",
+      "matchDice": 0.489,
+      "questionUrl": "https://www.zhihu.com/question/343622983",
+      "excluded": null,
+      "community": {
+        "status": "ok",
+        "items": [
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/343622983/answer/816165508",
+            "summary": "什么？34岁的VLOOKUP要光荣退休了？Xlookup来势汹汹？ VLOOKUP 函数是超好用的函数（谁用谁知道），职场高效办公离不开它~ 不知不觉，它已经陪我们度过了 34 个春秋，它让千千万万人免于加班脱发之苦，然鹅… 上周微软官方放了个大招，发布最新函数： XLOOKUP。 [图片] 和 VLOOKUP 相比，只是字母从 V 变成了 X，功能却强大了好几倍！ 温馨提示：XLOOKUP 目前只有 Office 365 版本的 Excel 才可以使用~ 接下来，我们通过 5 个工作中常…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/343622983/answer/2354067430",
+            "summary": "2019年微软正式推出了Xlookup函数，我们可以把它看做是vlookup的升级版。Xlookup弥补了vlookup的诸多不足，可以说是现阶段最强大的查找函数。不少人都表示说：用了30几年的vlookup终于可以功成身退了！ 但是比较遗憾的是当时仅仅只有office365才可以使用这个函数，以至于人们对其知之甚少，但是最近WPS也更新了xlookup函数，我觉得现在是时候来学习下这个强大的查找函数了 Xlookup作用与参数 Xlookup：搜索数据数据区域中的值，…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/343622983/answer/825550176",
+            "summary": "全文干货预警！XLOOKUP发布测试版已经有一段时间，做了一份非常详细的测评教程，收藏评论点赞感谢退出一气呵成~本文所演示的XLOOKUP练习文件，可在文末获取！记得点赞哦~本文将从 10个技巧拆分解读XLOOKUP与VLOOKUP/LOOKUP之间的学习难易程度，包括：基础语法、横向查找、纵向查找、一对多、返回多值、反向查找、多条件查找、模糊查找、近似查找、匹配最后一个等等，持续更新~01. XLOOKUP基础语法在学习任何一个函数之前，我们都…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/343622983/answer/818317632",
+            "summary": "新功能解决了VLOOKUP的许多限制。 XLOOKUP - 一个强大的新功能，旨在解决VLOOKUP的许多已知限制。对于广告客户和营销商而言，这意味着更有效的报表，花费更少的时间来执行解决方法功能。它将在未来几周内推出Office 365 Insiders Program用户。 怎么使用？XLOOKUP函数能够垂直和水平搜索工作表，而单独使用VLOOKUP是不可能的。 XLOOKUP 只需要三个输入即可执行最常见的精确查找： XLOOKUP（Lookup_Array中，查找_数组，return_ar…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/343622983/answer/36220060242",
+            "summary": "OFFICE365版本的发布，动态数组的引入，打破了我们多年的数组使用习惯，同时也新增一批函数，今天我们要讲的就是大家最关心的那个，取代了VLOOKUP作为查询函数霸主地位的XLOOKUP！ XLOOKUP用法较多，今天是我们的 入门篇 特别注意：XLOOKUP目前365版本及以上版本可用和WPS版本中可用！首先我们还是来看一下 官方帮助说明：游戏需要规则入门篇 [图片] 对比VLOOKUP说明： > 参数VLOOKUP4个(3必选1可选），XLOOKUP 6参数(3必选3可选）> 第…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/343622983/answer/822084399",
+            "summary": "谢谢 @秦阳 邀请从本人的试用情况来看，有了这个XLOOKUP函数，基本上不用使用VLOOKUP、HLOOKUP了，也在一定程度上替代LOOKUP函数。 与VLOOKUP相比，VLOOKUP函数有的功能，XLOOKUP都有，并且，它还增加了几个关键特性： 1、 可以指定查询的顺序，可以从前往后查，也可从后往前找，满足不同情境下的查找需求。因而可以返回指定条件的第一个，也可返回指定条件的最后一个。2、如果没找到指定的值， 可以返回最接近的值（可返回比指…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/343622983/answer/2782381827",
+            "summary": "XLOOKUP最先出现在Office365上面，随后Excel2021版本也更新了这个函数，功能很强大，以至于很多人表示分分钟秒杀VLOOKUP函数。 今天我们就来对比下XLOOKUP函数与VLOOKUP函数的异同点与优劣势。 表达式XLOOKUP函数一共有 6个参数。分别是查找值、查找区域、返回区域、容错值、匹配类型和搜索模式，前3个为常用参数，后3个参数可省略，但每个都有其独特的用法，下面一一介绍。 [图片] VLOOKUP函数只有4个参数，从函数表达式上看后者要简洁…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/343622983/answer/36282896266",
+            "summary": "vlookup的老问题是只能从左向右查询，要配合if翻转矩阵才能从右到左查询，xlookup不受这个限制，查找列和返回列可指定为两个不同的数组。 [图片] xlookup支持正则表达式，vlookup不支持。 [图片] xlookup支持从下到上查找，vlookup不支持。 [图片] xlookup支持降序排列的数据使用二分法查找，vlookup不支持。 [图片] xlookup支持在找不到时返回一个指定值，vlookup不支持。 [图片] xlookup支持使用二分法时使用精确匹配或返回更大值的对应值，vlookup不支持。vlookup…"
+          }
+        ],
+        "total": 8
+      },
+      "retryNote": "首拉遭 30001 频率限流（未计额度），间隔 20s 后单轮重试成功"
+    },
+    "d08m": {
+      "domain": "新媒体写作",
+      "queryTitle": "知乎回答的开头怎么写才能让人愿意读下去？",
+      "matchedTitle": "怎么才能写出高质量有阅读的知乎回答?",
+      "matchDice": 0.294,
+      "questionUrl": "https://www.zhihu.com/question/2108110839878267709",
+      "excluded": null,
+      "community": {
+        "status": "ok",
+        "items": [
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/2108110839878267709/answer/2108118284516210053",
+            "summary": "你可以照着写论文的路子写，这还得搞研究，写得巨长无比，上图上数据上表格，后边罗列一堆参考资料，妥妥就是一篇论文。一般这种回答我实在没有耐心看完，堪称老太太的裹脚布，长到不可思议。 或者就写你知道的，知道什么写什么。那么在意有没有人看或者点赞吗？我就根本不在乎，爱看不看，还要准备有人说坏话的。一条意见有人赞成就有人反对，更有人冷嘲热讽阴阳怪气把话说得特别难听。不搭理完事。知乎的水平日益下降。我只是…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/2108110839878267709/answer/2108236875873902872",
+            "summary": "怎么才能写出高质量有阅读的知乎回答？ 一、高质量回答类型 高质量的知乎回答， 理论上， 可能面临以下几种情况： (一)点赞多，关注少 (二)点赞多，关注多 (三)点赞少，关注多 (四)点赞少，关注少 二、高质量回答困境 以上类型， 哪种目标最适合你呢？ 若目标不明确， 很难具体详细深入分析。 点赞、关注与阅读量， 跟文章高质量并无逻辑强关联， 立场性强、抖机灵、存在严重逻辑论证缺陷、充满话题争议的文章及其作者都有可能获…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/2108110839878267709/answer/2108339359313295189",
+            "summary": "写知乎回答没阅读、没推荐，先别急着怀疑文笔。其实，这未必是内容写得烂，很可能是你踩中了平台的限流机制，或者没摸透算法的脾气。 排查“隐形限流”信号 如果连续几篇浏览量断崖式下跌、后台推荐显示0%、甚至搜不到自己的回答，大概率是被系统降权了。常见原因包括：账号领域不垂直（频繁切换赛道）、内容被判定为AI生成痕迹过重、或触发了敏感词。建议先去【违规诊断】自查，并保持每周3-4篇的垂直领域输出，让系统重新给你…"
+          }
+        ],
+        "total": 3
+      },
+      "retryNote": "首拉遭 30001 频率限流（未计额度），间隔 20s 后单轮重试成功"
+    },
+    "d09m": {
+      "domain": "摄影构图",
+      "queryTitle": "新手学摄影，构图到底是在练什么？",
+      "matchedTitle": "新手如何有效的学习摄影构图?",
+      "matchDice": 0.32,
+      "questionUrl": "https://www.zhihu.com/question/46536514",
+      "excluded": null,
+      "community": {
+        "status": "ok",
+        "items": [
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/46536514/answer/770028426",
+            "summary": "最简单的入门级方法， 看电影。对于摄影刚入门的人来说，了解、学习构图法则是不可或缺的一个环节。 而看电影作为一种立体化的视觉体验，我们可以学习其色彩搭配、用光、构图等，了解其如何灵活运用这些元素来打造特定氛围，从心理层面影响观众的。运用构图法则的根本目的就是： 通过对画面元素的安排，来体现视觉焦点，进而来表达感情。这里我以电影为例，给大家介绍11个常用的构图法则~相信大家如果掌握并熟练运用的话会进步不…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/46536514/answer/3053492410",
+            "summary": "上期《当「三分法」们被嫌弃后，我们应该用什么指导「构图」？》中，我们提到了「构图」被滥用和被抛弃的两种极端，也提出了可以指导我们阅读画面，分析照片视觉效果的工具——「视觉原理」。基于包豪斯三大构成的原理，带有一定的科学理性色彩，而在职业摄影师的创作中，他们也有着属于自己的构图看法和实践。我们不妨听听他们的看法，后附总结。 - 01. 苏里 [图片] 苏里 曾经就职于新京报， 法制晚报，财新传媒，后在《GQ》杂志做视…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/46536514/answer/1593099974",
+            "summary": "很多初学者的问题，在于没有摄影思维。 摄影的世界与现实世界是有差别的，在专业摄影师看来，这个差别还很大。我们一旦学会摄影的思维，很多问题就能迎刃而解。 拿构图学来说，学院派有一套成体系的训练方法，巧的是，绘画/书法的训练方法与之有一定的相似之处。 我详细分享过，现在贴过来。 从摄影构图与视角上来看，有哪些能培养良好摄影感的方法？ 很多朋友不理解，“你用几个方块涂个颜色，画几个条纹，就能训练构图了？” [图片] 当…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/46536514/answer/126941228",
+            "summary": "构图在我看来，与理性生硬的技术关系不大，主要还是和“美”有关。换句话说即构图与你举不举相机都无太大关系，更无关你用什么档次相机拍摄，构图只是你眼睛里看到世界的角度。所以，构图更多的是感性的美，是情绪的构成，也是摄影师拍摄一副好的作品的精彩所在。我还是只谈思想与方法，韩愈说：师者，传道授业解惑。 我自知浅薄的很，断不敢称“师”，只是觉得”道“，也就是思想与方法更为重要。俗话说的好：授人以鱼，不如授…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/46536514/answer/554627464",
+            "summary": "暑假的时候《延禧攻略》大火，除了高级的莫兰迪配色之外，完美精准的构图也是该剧备受好评的原因之一，今天让我们一起来学习以下《延禧攻略》的构图吧。 [图片] 1 / 中心构图法 中心构图法是最简单的构图方法之一，虽然只是把物体放在画面正中拍摄，看似毫无技术，但却不是简单地把主体放置在图像的中心处，它更加强调的是画面左右的平衡感。 这种构图方式的最大优点就是 主体突出明确。 [图片] [图片] [图片] [图片] [图片] 《延禧攻略》中有大量的镜头是用中心构图法…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/46536514/answer/104720312",
+            "summary": "先用手机当定焦使 强迫式构图 介个哥们非常厉害 手机摄影如何拍出高大上的感觉？ - 木西AlexanDENG 的回答 后面还十分有良心的教学了一下 通篇看完 你技能点就上来了"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/46536514/answer/2848788251",
+            "summary": "分享一个高级摄影构图技巧，学起来。"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/46536514/answer/127019282",
+            "summary": "其实是这样，构图只是一种手段，你要练习的是手段，你要满意的不应该是手段本身而应该是结果。 你现在应该还在练习手段这一步上，建议你不只关注构图，还要再学习一下曝光操作。需要提升的空间还有很多，比如美感方面，但你既然现在在练习构图，那就好好的专门练习它。 天空是不是过多，是不是井字构图，这些本身不重要，因为这些图片…如果你继续练习的话，不出三个月就会删掉这些的。既然很快就要删掉，是不是井字构图，天空…"
+          }
+        ],
+        "total": 8,
+        "cachedAt": 0
+      }
+    },
+    "d10m": {
+      "domain": "英语学习方法",
+      "queryTitle": "背单词总是背了就忘，有什么科学的记忆方法？",
+      "matchedTitle": "零基础英语背单词第二天就忘,有什么高效记忆方法?",
+      "matchDice": 0.4,
+      "questionUrl": "https://www.zhihu.com/question/2112571114245328981",
+      "excluded": null,
+      "community": {
+        "status": "ok",
+        "items": [
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/2112571114245328981/answer/2112603759742408519",
+            "summary": "忘的快主要是两大原因，1.没有形成有联系的深度记忆。单词需要设法在拼写——词义之间搭建桥梁，变成一体的。这样就可以记住！题主可以参考一下 林老师单词速记 ，把单词拆开变成谐音和拼音，再和词义挂钩！以下是几个例子(林老师的资料 在 秒词邦背单词 的文库区找的，侵删 ): [图片] [图片] 咱们这个单词记忆法叫联想速记法，主要是把单词拆分模块，然后用一句话联想起来，就像记一个有趣的小故事一样，从而轻松有趣背单词。下面通过几个单…"
+          },
+          {
+            "contentType": "answer",
+            "url": "https://www.zhihu.com/question/2112571114245328981/answer/2112572793850275798",
+            "summary": "一元一辅切方法。 [图片] [图片]"
+          }
+        ],
+        "total": 2,
+        "cachedAt": 0
+      }
+    }
+  }
+}

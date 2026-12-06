@@ -15,25 +15,27 @@ export function renderAuth() {
     <div class="auth-wrap">
       <div class="hero hero-kanshan">
         <div class="hero-text">
-          <h1><span class="hl">${APP_NAME}</span> · AI 学习路径规划</h1>
-          <p>说不清学什么，也能被认真规划：先聊方向，再建路径，用知乎真题检验</p>
+          <h1><span class="hl">${APP_NAME}</span></h1>
+          <p>从一个想学的方向出发，用知乎真题检验学习成果。</p>
         </div>
         ${kanshan('greet', 128, 'hero-mascot', '刘看山跟你打招呼')}
       </div>
       <div class="card auth-card">
+        <h2>开始学习</h2>
         <button class="btn btn-zhihu btn-lg btn-block" id="btn-zhihu-login">
           <span class="zhihu-logo" aria-hidden="true">知</span>使用知乎账号登录
         </button>
-        <p class="zhihu-login-sub">授权后自动创建 / 进入你的学习账户 · 指纹、计划与学习数据仍按账号隔离</p>
-        <p class="zhihu-login-tip">知乎授权页若提示「出错了」：多为知乎账号未绑定手机号（去知乎 App → 设置 → 账号与安全绑定后重试），也可展开下方账号密码方式登录。</p>
-        <button class="btn btn-ghost btn-lg btn-block" id="btn-guest" style="margin-top:12px;">
-          🚀 免注册 · 直接体验完整示例
-        </button>
-        <p class="zhihu-login-sub">点一下就进：自动准备一条含诊断 / 路径 / 测验 / 复盘 / 学习地图的示例计划，数据独立、不影响他人。AI 功能按体验额度限流，注册后解除</p>
-        <div id="zhihu-login-hint" class="zhihu-login-hint" style="display:none;"></div>
+        <p class="zhihu-login-sub">授权后进入学习账户，可按收藏和关注推荐学习方向。</p>
+        <div class="auth-alt" id="guest-alt">
+          <button class="btn btn-ghost btn-lg btn-block" id="btn-guest">
+            免注册体验示例计划
+          </button>
+          <p class="zhihu-login-sub">可体验测验、复盘和学习地图。游客有独立 AI 额度，计划会定期清理。</p>
+        </div>
+        <div id="zhihu-login-hint" role="status" class="zhihu-login-hint" style="display:none;"></div>
 
         <details class="auth-alt" id="auth-alt">
-          <summary>其他方式：用户名密码 注册 / 登录</summary>
+          <summary>使用用户名和密码</summary>
           <div class="tabs" id="auth-tabs">
             <button class="tab active" data-mode="login">登录</button>
             <button class="tab" data-mode="register">注册</button>
@@ -41,28 +43,29 @@ export function renderAuth() {
 
           <form id="auth-form">
             <div class="field">
-              <label>用户名</label>
+              <label for="a-username">用户名</label>
               <input type="text" id="a-username" maxlength="20" autocomplete="username" placeholder="2~20 位中文、字母、数字或下划线" />
             </div>
             <div class="field" id="f-nickname" style="display:none;">
-              <label>昵称（选填）</label>
+              <label for="a-nickname">昵称（选填）</label>
               <input type="text" id="a-nickname" maxlength="20" placeholder="别人怎么称呼你" />
             </div>
             <div class="field">
-              <label>密码</label>
+              <label for="a-password">密码</label>
               <input type="password" id="a-password" maxlength="64" autocomplete="current-password" placeholder="至少 6 位" />
             </div>
             <div class="field" id="f-confirm" style="display:none;">
-              <label>确认密码</label>
+              <label for="a-confirm">确认密码</label>
               <input type="password" id="a-confirm" maxlength="64" autocomplete="new-password" placeholder="再输入一遍密码" />
             </div>
-            <div id="auth-err" class="auth-err" style="display:none;"></div>
+            <div id="auth-err" class="auth-err" role="alert" style="display:none;"></div>
             <button type="submit" class="btn btn-primary btn-lg btn-block" id="btn-auth">登录</button>
           </form>
         </details>
-        <p style="color:var(--ink-3);font-size:12px;margin-top:14px;text-align:center;">
-          学习数据按账号独立存储：你的计划、笔记、测验与经验库只属于你自己
-        </p>
+        <details class="auth-help">
+          <summary>知乎授权遇到问题</summary>
+          <p>可检查知乎账号是否已绑定手机号，也可使用用户名和密码。</p>
+        </details>
       </div>
     </div>`);
 
@@ -144,16 +147,21 @@ export function renderAuth() {
         const out = await api.oauthLoginExchange(zlogin);
         setToken(out.token);
         toast(`登录成功，欢迎你，${out.user.nickname || out.user.username}！`, 'ok');
-        location.hash = '#/home';
+        // replace 而非赋值：把本次回跳地址（带一次性登录码）从历史记录里换掉，
+        // 否则登录后按返回会再次落回 #/auth?zlogin=…，换码失败并显示「登录码已过期」
+        location.replace('#/home');
         window.dispatchEvent(new HashChangeEvent('hashchange'));
         return;
       } catch (err) {
-        showErr('知乎登录未完成：' + err.message);
+        // 失败原因显示在知乎登录按钮下方（showErr 的错误框在折叠的账号密码区内，这里不展开就看不见）
+        hint.style.display = '';
+        hint.textContent = '知乎登录未完成：' + err.message;
       } finally {
         zhihuBtn.disabled = false;
       }
     } else if (oauthErr) {
-      showErr('知乎登录未完成：' + decodeURIComponent(oauthErr));
+      hint.style.display = '';
+      hint.textContent = '知乎登录未完成：' + decodeURIComponent(oauthErr);
     }
     try {
       const st = await api.oauthStatus();

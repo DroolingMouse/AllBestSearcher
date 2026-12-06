@@ -40,7 +40,7 @@ export function openExportModal(session) {
           <h3>📤 导出笔记 PDF · ${esc(plan.title)}</h3>
           <button class="modal-close" title="关闭">✕</button>
         </div>
-        <p class="modal-hint">勾选要装订的知识点（笔记按其所属阶段导出）；来源可多选。生成后会在打印对话框中选择「另存为 PDF」。</p>
+        <p class="modal-hint">选择阶段和笔记来源。生成后在打印窗口选择「另存为 PDF」。</p>
         <div class="exp-stages">${stageRows}</div>
         <div class="exp-source-row">
           <span class="exp-source-label">内容来源：</span>
@@ -212,7 +212,8 @@ function openImportPreview(stage, getMarkdown, applyToEditor, fileName, pages, t
           <h3>📥 导入预览 · ${esc(fileName)}（${pages} 页）</h3>
           <button class="modal-close" title="关闭">✕</button>
         </div>
-        <p class="modal-hint">看山把提取到的文本放在下面，你可以删改；确认后将以「📥 PDF 导入」小节追加到「${esc(stage.name)}」的笔记末尾。</p>
+        <p class="modal-hint">修改提取的文本，确认后追加到「${esc(stage.name)}」的笔记末尾。</p>
+        <label for="pdf-preview-text" class="pdf-preview-label">提取的文本</label>
         <textarea class="pdf-preview" id="pdf-preview-text">${esc(text)}</textarea>
         <div class="modal-foot">
           <button class="btn btn-outline" data-act="cancel">取消</button>

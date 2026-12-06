@@ -217,13 +217,7 @@ export function renderPlanEdit(session, navigate, refresh) {
             <button class="btn btn-ghost btn-sm" id="pe-tutor" type="button">💬 跟看山说想怎么改</button>
           </span>
         </h1>
-        <ol class="pe-steps">
-          <li>① 左侧选一个阶段</li>
-          <li class="pe-step-arrow">→</li>
-          <li>② 右侧调整目标、学时和知识点</li>
-          <li class="pe-step-arrow">→</li>
-          <li>③ 点底部「保存修改」生效</li>
-        </ol>
+        <p class="page-sub">选择阶段，编辑目标和知识点。保存后才会更新计划。</p>
       </div>
       <div class="pe-layout">
         <aside class="card pe-stages" id="pe-stages"></aside>

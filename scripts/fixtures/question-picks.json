@@ -1,0 +1,222 @@
+{
+  "generatedAt": "2026-12-06T09:17:44.871Z",
+  "picks": [
+    {
+      "id": "d01m",
+      "domain": "pandas 数据清洗",
+      "queryTitle": "如何用 pandas 批量处理 Excel 里的缺失值和重复值？",
+      "questionUrl": "https://www.zhihu.com/question/1891812856208541176",
+      "matchedTitle": "如何用Python自动化处理Excel表格中的重复数据?",
+      "matchDice": 0.346,
+      "top3": [
+        {
+          "title": "如何用Python自动化处理Excel表格中的重复数据?",
+          "url": "https://www.zhihu.com/question/1891812856208541176",
+          "dice": 0.346,
+          "votes": 2
+        }
+      ]
+    },
+    {
+      "id": "d02m",
+      "domain": "Python 基础",
+      "queryTitle": "Python 的列表和元组有什么区别？什么时候该用哪个？",
+      "questionUrl": "https://www.zhihu.com/question/2099100912836939811",
+      "matchedTitle": "Python 的列表和元组该怎么区分使用?",
+      "matchDice": 0.585,
+      "top3": [
+        {
+          "title": "Python 的列表和元组该怎么区分使用?",
+          "url": "https://www.zhihu.com/question/2099100912836939811",
+          "dice": 0.585,
+          "votes": 1
+        }
+      ]
+    },
+    {
+      "id": "d03m",
+      "domain": "SQL 查询优化",
+      "queryTitle": "SQL 里 JOIN 和子查询怎么选？性能差在哪里？",
+      "questionUrl": "https://www.zhihu.com/question/484029728",
+      "matchedTitle": "慢 SQL 优化思路是什么?",
+      "matchDice": 0,
+      "top3": [],
+      "retryQuery": "SQL 中 join 和子查询哪个性能更好"
+    },
+    {
+      "id": "d04m",
+      "domain": "机器学习入门",
+      "queryTitle": "为什么会过拟合？训练集和测试集划分要注意什么？",
+      "questionUrl": "https://www.zhihu.com/question/521511531",
+      "matchedTitle": "为什么训练数据量少时,会出现过拟合现象?过拟合现象的根源是什么?",
+      "matchDice": 0,
+      "top3": [
+        {
+          "title": "机器学习中使用正则化来防止过拟合是什么原理?",
+          "url": "https://www.zhihu.com/question/20700829",
+          "dice": null
+        },
+        {
+          "title": "深度学习模型训练中如何有效避免过拟合?",
+          "url": "https://www.zhihu.com/question/12300797370",
+          "dice": null
+        },
+        {
+          "title": "为什么训练数据量少时,会出现过拟合现象?过拟合现象的根源是什么?",
+          "url": "https://www.zhihu.com/question/521511531",
+          "dice": null
+        }
+      ],
+      "retryQuery": "什么是过拟合 如何避免过拟合",
+      "matchNote": "人工从 top3 中选定：与原问题「为什么会过拟合」语义最接近"
+    },
+    {
+      "id": "d05m",
+      "domain": "CSS Flex 布局",
+      "queryTitle": "flex 布局里 justify-content 和 align-items 分别控制什么？",
+      "questionUrl": "https://www.zhihu.com/question/620420384",
+      "matchedTitle": "前端开发为什么要使用flex布局?",
+      "matchDice": 0.208,
+      "top3": [
+        {
+          "title": "前端开发为什么要使用flex布局?",
+          "url": "https://www.zhihu.com/question/620420384",
+          "dice": null
+        },
+        {
+          "title": "CSS Grid 布局那么好,为什么至今没有人开发出基于 Grid 布局的前端框架呢?",
+          "url": "https://www.zhihu.com/question/397861009",
+          "dice": null
+        }
+      ],
+      "retryQuery": "flex justify-content align-items 区别"
+    },
+    {
+      "id": "d06m",
+      "domain": "Git 团队协作",
+      "queryTitle": "git merge 和 git rebase 有什么区别？团队协作该用哪个？",
+      "questionUrl": "https://www.zhihu.com/question/36509119",
+      "matchedTitle": "在开发过程中使用 git rebase 还是 git merge,优缺点分别是什么?",
+      "matchDice": 0.459,
+      "top3": [
+        {
+          "title": "在开发过程中使用 git rebase 还是 git merge,优缺点分别是什么?",
+          "url": "https://www.zhihu.com/question/36509119",
+          "dice": 0.459,
+          "votes": 1
+        },
+        {
+          "title": "目前,公司使用git来进行团队代码协作大部分用的是merge工作流还是rebase工作流呢?",
+          "url": "https://www.zhihu.com/question/2032115000391807256",
+          "dice": 0.377,
+          "votes": 2
+        }
+      ]
+    },
+    {
+      "id": "d07m",
+      "domain": "Excel 查找函数",
+      "queryTitle": "VLOOKUP 和 XLOOKUP 有什么区别？多条件查找怎么做？",
+      "questionUrl": "https://www.zhihu.com/question/343622983",
+      "matchedTitle": "XLOOKUP的推出对VLOOKUP意味着什么?两者有什么区别?",
+      "matchDice": 0.489,
+      "top3": [
+        {
+          "title": "XLOOKUP的推出对VLOOKUP意味着什么?两者有什么区别?",
+          "url": "https://www.zhihu.com/question/343622983",
+          "dice": 0.489,
+          "votes": 59
+        },
+        {
+          "title": "哪些 excel 函数简单又实用?",
+          "url": "https://www.zhihu.com/question/633232712",
+          "dice": 0,
+          "votes": 0
+        }
+      ]
+    },
+    {
+      "id": "d08m",
+      "domain": "新媒体写作",
+      "queryTitle": "知乎回答的开头怎么写才能让人愿意读下去？",
+      "questionUrl": "https://www.zhihu.com/question/2108110839878267709",
+      "matchedTitle": "怎么才能写出高质量有阅读的知乎回答?",
+      "matchDice": 0.294,
+      "top3": [
+        {
+          "title": "怎么才能写出高质量有阅读的知乎回答?",
+          "url": "https://www.zhihu.com/question/2108110839878267709",
+          "dice": 0.294,
+          "votes": 0
+        },
+        {
+          "title": "请问老铁们,如何才能写好知乎上的回答?",
+          "url": "https://www.zhihu.com/question/2048794573665842867",
+          "dice": 0.171,
+          "votes": 72
+        },
+        {
+          "title": "知乎写作一个赞都没有怎么办 ?",
+          "url": "https://www.zhihu.com/question/1920457337275146570",
+          "dice": 0.133,
+          "votes": 7
+        }
+      ]
+    },
+    {
+      "id": "d09m",
+      "domain": "摄影构图",
+      "queryTitle": "新手学摄影，构图到底是在练什么？",
+      "questionUrl": "https://www.zhihu.com/question/46536514",
+      "matchedTitle": "新手如何有效的学习摄影构图?",
+      "matchDice": 0.32,
+      "top3": [
+        {
+          "title": "新手如何有效的学习摄影构图?",
+          "url": "https://www.zhihu.com/question/46536514",
+          "dice": 0.32,
+          "votes": 0
+        },
+        {
+          "title": "摄影有什么实用的构图技巧?",
+          "url": "https://www.zhihu.com/question/339706780",
+          "dice": 0.25,
+          "votes": 1
+        }
+      ]
+    },
+    {
+      "id": "d10m",
+      "domain": "英语学习方法",
+      "queryTitle": "背单词总是背了就忘，有什么科学的记忆方法？",
+      "questionUrl": "https://www.zhihu.com/question/2112571114245328981",
+      "matchedTitle": "零基础英语背单词第二天就忘,有什么高效记忆方法?",
+      "matchDice": 0.4,
+      "top3": [
+        {
+          "title": "零基础英语背单词第二天就忘,有什么高效记忆方法?",
+          "url": "https://www.zhihu.com/question/2112571114245328981",
+          "dice": 0.4,
+          "votes": 1
+        },
+        {
+          "title": "我背单词喜欢死记硬背,有没有什么高效死记硬背的技巧 ?",
+          "url": "https://www.zhihu.com/question/430588623",
+          "dice": 0.205,
+          "votes": 6
+        },
+        {
+          "title": "学外语时,背过的单词为什么很快就忘了?",
+          "url": "https://www.zhihu.com/question/2099459173557838419",
+          "dice": 0.171,
+          "votes": 41
+        }
+      ]
+    }
+  ],
+  "retriedQueries": {
+    "d04m": "什么是过拟合 如何避免过拟合",
+    "d05m": "flex justify-content align-items 区别",
+    "d03m": "SQL 中 join 和子查询哪个性能更好"
+  }
+}

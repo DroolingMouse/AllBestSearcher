@@ -84,13 +84,13 @@ export function renderPlanNew(navigate) {
 
   main.innerHTML = '';
   const page = el(`
-    <div class="page-sm">
+    <div class="page-narrow">
       <div class="wizard">
         <div class="page-head" style="margin-bottom:4px;">
           <h1>🚀 新建学习计划
             <span class="page-actions"><a class="btn btn-outline btn-sm" href="#/home">← 返回我的计划</a></span>
           </h1>
-          <p class="page-sub">像手机激活一样的四步引导：看山陪你把目标、现状、节奏一次说清，然后进入 AI 微诊断。</p>
+          <p class="page-sub">确认目标、现状和可用时间，再进入微诊断。</p>
         </div>
 
         <div class="wizard-progress" aria-hidden="true">
@@ -106,8 +106,8 @@ export function renderPlanNew(navigate) {
             <div class="say" id="wiz-say"></div>
           </div>
           <div id="wiz-band" style="display:none;margin:-6px 0 10px;"></div>
-          <div class="wizard-q" id="wiz-question"></div>
-          <div id="wizard-body" style="min-height:230px;"></div>
+          <h2 class="wizard-q" id="wiz-question" tabindex="-1"></h2>
+          <div id="wizard-body"></div>
           <div class="wizard-foot">
             <button class="btn btn-outline" id="wiz-prev">← 上一步</button>
             <button class="btn btn-primary btn-lg" id="wiz-next">下一步 →</button>
@@ -141,7 +141,7 @@ export function renderPlanNew(navigate) {
       questionEl.textContent = '第 1 步 · 你想学会什么？';
       sayEl.textContent = '越具体越好——具体的目标能让后面的路径排得更准；一时想不清楚，先抄一个例子，或者点下方「先澄清方向」让看山陪你聊出来。';
       body.innerHTML = `
-        <textarea id="wz-goal" class="wiz-textarea" maxlength="300"
+        <textarea aria-labelledby="wiz-question" id="wz-goal" class="wiz-textarea" maxlength="300"
           placeholder="我想学会……">${esc(state.goal)}</textarea>
         <div style="margin-top:10px;color:var(--ink-3);font-size:12px;">没想法？点一个起个头，或者 <a href="javascript:void(0)" id="wz-to-clarify">先澄清方向 →</a></div>
         <div class="wizard-example" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
@@ -176,7 +176,7 @@ export function renderPlanNew(navigate) {
         <div class="wizard-chips" id="wz-level-chips">
           ${LEVEL_QUICK.map((q) => `<button class="wizard-chip" data-v="${esc(q.text)}">${q.icon} ${q.label}</button>`).join('')}
         </div>
-        <textarea id="wz-level" class="wiz-textarea" maxlength="300" style="margin-top:12px;"
+        <textarea aria-labelledby="wiz-question" id="wz-level" class="wiz-textarea" maxlength="300" style="margin-top:12px;"
           placeholder="比如：会一点 Excel，完全没写过代码……">${esc(state.levelDesc)}</textarea>`;
       const ta = body.querySelector('#wz-level');
       ta.addEventListener('input', () => {
@@ -250,7 +250,8 @@ export function renderPlanNew(navigate) {
     });
     page.querySelectorAll('.ws-label').forEach((l, i) => {
       l.classList.toggle('on', i === state.step);
-      l.style.opacity = i <= state.step ? '1' : '.55';
+      if (i === state.step) l.setAttribute('aria-current', 'step');
+      else l.removeAttribute('aria-current');
     });
     // 澄清阶段徽标
     if (state.phase === 'clarify') {
@@ -262,8 +263,10 @@ export function renderPlanNew(navigate) {
   }
 
   function renderStep() {
+    const focusAfterRender = page.contains(document.activeElement);
     if (state.phase === 'clarify') {
       renderClarifyPhase();
+      if (focusAfterRender) questionEl.focus();
       return;
     }
     // 非澄清阶段：还原向导常规宽度（澄清阶段临时加宽为双栏）
@@ -272,14 +275,15 @@ export function renderPlanNew(navigate) {
     renderers[state.step]();
     paintProgress();
     prevBtn.style.visibility = state.step === 0 ? 'hidden' : 'visible';
+    if (focusAfterRender) questionEl.focus();
     nextBtn.textContent = state.step === STEPS.length - 1 ? '🚀 开始 → AI 澄清与微诊断' : '下一步 →';
     nextBtn.style.visibility = 'visible';
   }
 
   /* ---- Clarify 澄清阶段（向导内嵌兜底，桌面双栏：左聊天右候选，两栏定高滚动）---- */
   function renderClarifyPhase() {
-    questionEl.textContent = '方向澄清 · 和看山把「学什么」聊清楚';
-    sayEl.textContent = '左边聊、右边看方向——聊出结果后自动继续后面的步骤。';
+    questionEl.textContent = '和看山确认学习方向';
+    sayEl.textContent = '可以补充自己的想法，也可以选择候选方向继续。';
     // 澄清期间临时加宽向导卡片，容纳双栏（page 根元素即 .page-sm，离开澄清阶段时在 renderStep 还原）
     page.querySelector('.wizard')?.classList.add('clarify-wide');
     page.classList.add('clarify-page');
@@ -288,7 +292,7 @@ export function renderPlanNew(navigate) {
         <div class="card chat-box">
           <div class="chat-list" id="wz-clfy-chat"></div>
           <div class="chat-input">
-            <textarea id="wz-clfy-input" placeholder="随便说说你的感觉……（Enter 发送）"></textarea>
+            <textarea aria-label="补充你的学习方向" id="wz-clfy-input" placeholder="随便说说你的感觉……（Enter 发送）"></textarea>
             <button class="btn btn-primary" id="wz-clfy-send">发送</button>
           </div>
         </div>

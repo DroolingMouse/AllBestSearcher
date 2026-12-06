@@ -17,13 +17,13 @@ export function renderDiagnosis(session, navigate) {
   const page = el(`
     <div class="stack">
       <div class="page-head">
-        <h1>澄清与微诊断 <span class="chip chip-blue">自然聊天 · 流式输出</span></h1>
-        <p class="page-sub">AI 会把「${esc(session.goal.text)}」的相关知识融进日常生活场景，像闲聊一样聊几句，就能大致判断你的水平。</p>
+        <h1>微诊断</h1>
+        <p class="page-sub">学习目标 · ${esc(session.goal.text)}</p>
       </div>
       <div class="card chat-box">
-        <div class="chat-list" id="chat-list"></div>
+        <div class="chat-list" id="chat-list" aria-label="诊断对话"></div>
         <div class="chat-input">
-          <textarea id="chat-input" placeholder="随便聊聊，比如说说你平时的做法……（Enter 发送，Shift+Enter 换行）"></textarea>
+          <textarea aria-label="诊断回复" id="chat-input" placeholder="随便聊聊，比如说说你平时的做法……（Enter 发送，Shift+Enter 换行）"></textarea>
           <button class="btn btn-primary" id="btn-send">发送</button>
         </div>
       </div>

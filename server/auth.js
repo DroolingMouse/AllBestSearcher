@@ -6,6 +6,7 @@ import {
   findUserByIdentity as storeFindUserByIdentity,
   findUserByOpenId as storeFindUserByOpenId,
   setUserIdentity as storeSetUserIdentity,
+  upgradeGuestToReal as storeUpgradeGuestToReal,
   insertUser,
   saveToken,
   removeToken,
@@ -46,6 +47,11 @@ export function findUserByOpenId(openId) {
 
 export function bindZhihuIdentity(userId, identity) {
   storeSetUserIdentity(userId, identity);
+}
+
+// 游客账号原地升级为正式账号：换用户名（guest_ → zh_ 前缀）与昵称；user id 不变，数据全保留
+export function upgradeGuestToReal(userId, { username, nickname }) {
+  storeUpgradeGuestToReal(userId, { username, nickname });
 }
 
 export function createUser({ username, password, nickname = '' }) {

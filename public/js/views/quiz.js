@@ -23,28 +23,72 @@ export function renderQuiz(session, navigate, refresh, stageId) {
             <a class="btn btn-outline btn-sm" href="#/stages">← 返回路径</a>
           </span>
         </h1>
-        <p class="page-sub">选择测验方式：测验完成后，AI 会按知识点评分并<b>自动回写掌握度</b>，之后可一键动态调整路径。</p>
+        <p class="page-sub">选一种测验方式，检查本阶段的知识点。测验结果可用于复盘和调整计划。</p>
       </div>
-      <div class="grid-2" id="mode-picker">
-        <div class="card mode-card" data-mode="real">
-          <h3>📮 以答代考 · 知乎真题
-            <span class="chip chip-green">最贴近实战</span>
-          </h3>
-          <p style="color:var(--ink-2);font-size:13px;">看山去知乎挑一道真实问题，你写回答草稿自测，AI 对照这道题下已有的知乎回答来预审，之后一键去知乎发布——用真实输出检验掌握程度。</p>
-          <span class="chip chip-blue">知乎开放平台 · 问题发现 · 回答摘要 · 直答复核</span>
+      <div id="mode-picker">
+        <div class="option-list" role="radiogroup" aria-label="选择测验方式">
+        <div class="option-row" data-mode="real" role="radio" aria-checked="false" tabindex="0">
+          <span class="option-radio" aria-hidden="true"></span>
+          <div class="option-main">
+            <div class="option-title">📮 以答代考</div>
+            <div class="option-sub">用真实问题检验，答完可发布到知乎</div>
+            <div class="option-fields">
+              <span class="opt-field"><em>规模</em>1 道真题 · 1 篇回答</span>
+              <span class="opt-field"><em>耗时</em>约 40~80 秒</span>
+              <span class="opt-field"><em>评分方式</em>四项学习量规 · 社区反馈</span>
+            </div>
+          </div>
+          <div class="option-side">
+            <span class="chip chip-green rec-chip" hidden></span>
+            <span class="chip chip-blue option-tag">实践型</span>
+          </div>
         </div>
-        <div class="card mode-card" data-mode="questions">
-          <h3>📝 看山出题式测验</h3>
-          <p style="color:var(--ink-2);font-size:13px;">看山针对本阶段知识点出 5 道题（3 单选 + 2 简答），还会针对你的历史错误经验出巩固题。</p>
-          <span class="chip chip-amber">更全面 · 传统一些</span>
+        <div class="option-row" data-mode="questions" role="radio" aria-checked="false" tabindex="0">
+          <span class="option-radio" aria-hidden="true"></span>
+          <div class="option-main">
+            <div class="option-title">📝 看山出题式</div>
+            <div class="option-sub">按知识点练习，可调整题型和难度</div>
+            <div class="option-fields">
+              <span class="opt-field"><em>规模</em>6 题（可调至 20）</span>
+              <span class="opt-field"><em>耗时</em>约 3 分钟</span>
+              <span class="opt-field"><em>评分方式</em>按题型自动判分 · 五档严格度</span>
+            </div>
+          </div>
+          <div class="option-side">
+            <span class="chip chip-green rec-chip" hidden></span>
+            <span class="chip chip-amber option-tag">理论型</span>
+          </div>
         </div>
-        <div class="card mode-card" data-mode="chat">
-          <h3>💬 自然聊天式测验</h3>
-          <p style="color:var(--ink-2);font-size:13px;">AI 通过对话逐个考察本阶段知识点，像平时交流一样，3~4 轮后给出评分。</p>
-          <span class="chip chip-amber">轻松 · 无压力</span>
+        <div class="option-row" data-mode="chat" role="radio" aria-checked="false" tabindex="0">
+          <span class="option-radio" aria-hidden="true"></span>
+          <div class="option-main">
+            <div class="option-title">💬 自然聊天式</div>
+            <div class="option-sub">用几轮对话检查理解</div>
+            <div class="option-fields">
+              <span class="opt-field"><em>规模</em>3~4 轮对话</span>
+              <span class="opt-field"><em>耗时</em>约 2 分钟</span>
+              <span class="opt-field"><em>评分方式</em>对话后整体评分</span>
+            </div>
+          </div>
+          <div class="option-side">
+            <span class="chip chip-green rec-chip" hidden></span>
+            <span class="chip chip-gray option-tag">通用</span>
+          </div>
         </div>
       </div>
-      <div id="rec-hint" class="hint" style="display:none;margin-top:-6px;">🧠 看山正在判断这个阶段偏理论还是偏实践，为你挑合适的考察方式…</div>
+      <div id="rec-hint" class="hint" style="display:none;margin-top:6px;">🧠 看山正在判断这个阶段偏理论还是偏实践，为你挑合适的考察方式…</div>
+      <details class="howto-fold">
+        <summary>⚙️ 评分怎么算的？</summary>
+        <div class="howto-panel">
+          <div><b>以答代考</b>按正确性、覆盖、推理和切题评分。有足够证据的边缘分请知乎直答复核；社区对照另给改进参考。</div>
+          <div><b>出题式</b>按题型自动判分，可选五档严格度</div>
+          <div><b>聊天式</b>3~4 轮对话后整体评分</div>
+        </div>
+      </details>
+      <div class="mode-actions">
+        <button class="btn btn-primary btn-lg" id="btn-mode-go" disabled aria-disabled="true">先选一种方式</button>
+      </div>
+      </div><!-- /#mode-picker -->
       <div id="quiz-area"></div>
     </div>`);
 
@@ -59,56 +103,122 @@ export function renderQuiz(session, navigate, refresh, stageId) {
     });
   }
 
-  // 知乎能力未配置时置灰以答代考（其余方式不受影响）
+  /* ---- 选方式：radio 语义（↑↓ 切换、Enter 开始），主按钮随选中项变化 ---- */
+  const MODES = ['real', 'questions', 'chat'];
+  const GO_LABELS = { real: '用以答代考开始 →', questions: '按此配置出题 →', chat: '开始聊天测验 →' };
+  let chosenMode = null; // 当前选中（null = 未选）
+  let userChosen = false; // 用户是否手动选过：推荐只影响未手动选时的默认值
+  const modeRow = (mode) => page.querySelector(`.option-row[data-mode="${mode}"]`);
+  const isModeDisabled = (mode) => modeRow(mode)?.classList.contains('is-disabled') ?? false;
+
+  function selectMode(mode) {
+    if (!MODES.includes(mode) || isModeDisabled(mode)) return;
+    chosenMode = mode;
+    MODES.forEach((m) => {
+      const row = modeRow(m);
+      if (!row) return;
+      const sel = m === mode;
+      row.classList.toggle('selected', sel);
+      row.setAttribute('aria-checked', sel ? 'true' : 'false');
+      row.tabIndex = sel ? 0 : -1;
+    });
+    const go = page.querySelector('#btn-mode-go');
+    go.disabled = false;
+    go.setAttribute('aria-disabled', 'false');
+    go.textContent = GO_LABELS[mode];
+  }
+
+  // 统一的启动入口：主按钮、已选中行再点一次（熟练用户快捷路径）、Enter 三处共用
+  async function launchMode(mode) {
+    if (mode === 'questions') {
+      // 出题式先进配置面板：题型×数量 + 判分严格度（可让 AI 推荐）
+      page.querySelector('#mode-picker').style.display = 'none';
+      renderQuizConfig();
+      return;
+    }
+    showOverlay(mode === 'real' ? '看山正在知乎挑真题…' : '看山测验官正在准备开场问题…', mode === 'real' ? '提炼关键词 → 检索真实问题 → 严格选题（约 20 秒）' : '会参考你的历史错误经验');
+    try {
+      const out = await api.quizStart(stage.id, mode);
+      hideOverlay();
+      if (mode === 'chat') renderChatQuiz(out.quiz);
+      else if (out.status === 'empty') {
+        // 推荐兜底：真题没挑到时自动转入出题式配置（不再让用户手动返回换方式）
+        if (mode === 'real') {
+          toast(out.message || '没挑到合适的知乎真题，已为你切到 AI 出题', 'err');
+          page.querySelector('#mode-picker').style.display = 'none';
+          renderQuizConfig();
+          return;
+        }
+        renderRealEmpty(out.message);
+      } else renderRealPick(out.quiz);
+    } catch (err) {
+      hideOverlay();
+      toast(err.message, 'err');
+    }
+  }
+
+  function startChosen() {
+    if (!chosenMode || isModeDisabled(chosenMode)) return;
+    launchMode(chosenMode);
+  }
+
+  // 默认选中 real（避免评委多点一次）；知乎未配置时由下方 quota 回调自动落到 questions
+  selectMode('real');
+
+  // 知乎能力未配置时置灰以答代考（其余方式不受影响）；已默认选中 real 则自动落到 questions
   api.zhihuQuota().then((out) => {
     if (out && out.configured === false) {
-      const realCard = page.querySelector('.mode-card[data-mode="real"]');
-      if (realCard) {
-        realCard.classList.add('is-disabled');
-        realCard.querySelector('.chip')?.replaceChildren('未配置知乎密钥');
+      const row = modeRow('real');
+      if (row) {
+        const hadFocus = document.activeElement === row;
+        row.classList.add('is-disabled');
+        row.setAttribute('aria-disabled', 'true');
+        row.querySelector('.option-tag')?.replaceChildren('未配置知乎密钥');
+        if (chosenMode === 'real') selectMode('questions');
+        if (hadFocus) modeRow('questions')?.focus();
       }
     }
   }).catch(() => {});
 
   /* ---- 智能推荐：按目标/阶段的理论·实践属性动态高亮推荐考察方式 ----
      服务端在 recommend-config 里已按「实践型→real、理论型→questions」判断并落库 stage.assessRec；
-     有缓存直接秒出，无缓存则后台请求一次（服务端落库后下次进页不再烧 LLM） */
-  const MODE_CHIP_DEFAULTS = {
-    real: { cls: 'chip chip-green', text: '最贴近实战' },
-    questions: { cls: 'chip chip-amber', text: '更全面 · 传统一些' },
-    chat: { cls: 'chip chip-amber', text: '轻松 · 无压力' }
+     有缓存直接秒出，无缓存则后台请求一次（服务端落库后下次进页不再烧 LLM）。
+     推荐标记落在该行右侧标签槽，理由作为该行副标题下的说明——从「事后追加一段话」变成「该选项自带的说明」 */
+  const MODE_TAG_DEFAULTS = {
+    real: { cls: 'chip chip-blue option-tag', text: '实践型', sub: '用真实问题检验，答完可发布到知乎' },
+    questions: { cls: 'chip chip-amber option-tag', text: '理论型', sub: '按知识点练习，可调整题型和难度' },
+    chat: { cls: 'chip chip-gray option-tag', text: '通用', sub: '用几轮对话检查理解' }
   };
   function applyRecommendation(rec) {
     page.querySelector('#rec-hint')?.remove();
-    if (!rec || !MODE_CHIP_DEFAULTS[rec.mode]) return;
-    const cards = [...page.querySelectorAll('.mode-card')];
-    cards.forEach((card) => {
-      card.classList.remove('mode-primary');
-      const def = MODE_CHIP_DEFAULTS[card.dataset.mode];
-      const chip = card.querySelector('h3 .chip');
-      if (chip && def) {
-        chip.className = def.cls;
-        chip.textContent = def.text;
+    if (!rec || !MODE_TAG_DEFAULTS[rec.mode]) return;
+    MODES.forEach((m) => {
+      const row = modeRow(m);
+      if (!row) return;
+      const tag = row.querySelector('.option-tag');
+      const def = MODE_TAG_DEFAULTS[m];
+      if (tag && def) {
+        tag.className = def.cls;
+        tag.textContent = def.text;
       }
-      card.querySelector('.rec-reason')?.remove();
+      const sub = row.querySelector('.option-sub');
+      if (sub && def) sub.textContent = def.sub;
+      const recChip = row.querySelector('.rec-chip');
+      if (recChip) recChip.hidden = true;
     });
-    const target = page.querySelector(`.mode-card[data-mode="${rec.mode}"]`);
-    if (!target || target.classList.contains('is-disabled')) return;
-    target.classList.add('mode-primary');
-    const chip = target.querySelector('h3 .chip');
+    const target = modeRow(rec.mode);
+    if (!target || isModeDisabled(rec.mode)) return;
     const kindTxt = rec.kind === 'practice' ? '偏实践' : rec.kind === 'theory' ? '偏理论' : '';
-    if (chip) {
-      chip.className = 'chip chip-green';
-      chip.textContent = `看山推荐${kindTxt ? ` · ${kindTxt}` : ''}`;
+    const recChip = target.querySelector('.rec-chip');
+    if (recChip) {
+      recChip.hidden = false;
+      recChip.textContent = `看山推荐${kindTxt ? ` · ${kindTxt}` : ''}`;
     }
+    // 理由占据该行副标题位：从「事后追加一段话」变成「该选项自带的说明」，行高保持三行等齐
     const reason = String(rec.reason || '').trim();
-    if (reason) {
-      const hint = document.createElement('div');
-      hint.className = 'rec-reason';
-      hint.style.cssText = 'margin-top:8px;color:var(--primary);font-size:12px;';
-      hint.textContent = `💡 ${reason}`;
-      target.appendChild(hint);
-    }
+    const sub = target.querySelector('.option-sub');
+    if (sub && reason) sub.textContent = `💡 ${reason}`;
+    if (!userChosen) selectMode(rec.mode); // 推荐到达后就地更新默认选中（不重排布局）
   }
   const cachedRec = stage.assessRec;
   if (cachedRec && cachedRec.mode) {
@@ -120,37 +230,42 @@ export function renderQuiz(session, navigate, refresh, stageId) {
     });
   }
 
-  page.querySelectorAll('.mode-card').forEach((card) => {
-    card.addEventListener('click', async () => {
-      const mode = card.dataset.mode;
-      if (mode === 'questions') {
-        // 出题式先进配置面板：题型×数量 + 判分严格度（可让 AI 推荐）
-        page.querySelector('#mode-picker').style.display = 'none';
-        renderQuizConfig();
+  MODES.forEach((mode) => {
+    const row = modeRow(mode);
+    if (!row) return;
+    row.addEventListener('click', () => {
+      if (isModeDisabled(mode)) {
+        toast(mode === 'real' ? '还没配置知乎密钥，先用其他方式吧' : '该方式暂不可用', 'err');
         return;
       }
-      showOverlay(mode === 'real' ? '看山正在知乎挑真题…' : '看山测验官正在准备开场问题…', mode === 'real' ? '提炼关键词 → 检索真实问题 → 严格选题（约 20 秒）' : '会参考你的历史错误经验');
-      try {
-        const out = await api.quizStart(stage.id, mode);
-        hideOverlay();
-        if (mode === 'chat') renderChatQuiz(out.quiz);
-        else if (out.status === 'empty') {
-          // 推荐兜底：真题没挑到时自动转入出题式配置（不再让用户手动返回换方式）
-          if (mode === 'real') {
-            toast(out.message || '没挑到合适的知乎真题，已为你切到 AI 出题', 'err');
-            page.querySelector('#mode-picker').style.display = 'none';
-            renderQuizConfig();
-            return;
-          }
-          renderRealEmpty(out.message);
+      if (chosenMode === mode) {
+        startChosen(); // 已选中的行再点一次 = 直接开始
+        return;
+      }
+      userChosen = true;
+      selectMode(mode);
+    });
+    row.addEventListener('keydown', (e) => {
+      if (['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        const selectable = MODES.filter((m) => !isModeDisabled(m));
+        if (!selectable.length) return;
+        const offset = ['ArrowDown', 'ArrowRight'].includes(e.key) ? 1 : -1;
+        const next = selectable[(selectable.indexOf(mode) + offset + selectable.length) % selectable.length];
+        userChosen = true;
+        selectMode(next);
+        modeRow(next)?.focus();
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (chosenMode === mode) startChosen();
+        else {
+          userChosen = true;
+          selectMode(mode);
         }
-        else renderRealPick(out.quiz);
-      } catch (err) {
-        hideOverlay();
-        toast(err.message, 'err');
       }
     });
   });
+  page.querySelector('#btn-mode-go').addEventListener('click', startChosen);
 
   /* ---- 出题式：配置面板（题型×数量 + 判分严格度 + AI 推荐） ---- */
   const TYPE_NAMES = { choice: '单选', multi: '多选', blank: '填空', judge: '判断', short: '简答', answer: '解答' };
@@ -177,7 +292,6 @@ export function renderQuiz(session, navigate, refresh, stageId) {
             </div>`
             )
             .join('')}
-          <div class="qtype-total">总题数：<b id="qtype-total-n">6</b> / 20</div>
         </div>
         <div class="field" style="margin-top:12px;">
           <label>判分严格度</label>
@@ -188,9 +302,10 @@ export function renderQuiz(session, navigate, refresh, stageId) {
             <option>精进</option>
             <option>苛刻</option>
           </select>
-          <div class="hint" style="margin-top:6px;">宽松 = 要点对就给分；苛刻 = 吹毛求疵，满分极难</div>
+          <div class="hint" id="strict-hint" style="margin-top:6px;"></div>
         </div>
         <div class="toolbar">
+          <span class="qtype-total" style="flex:none;">总题数：<b id="qtype-total-n">6</b> / 20</span>
           <button class="btn btn-outline btn-sm" id="btn-recommend">🎲 让看山推荐配置</button>
           <span id="recommend-reason" style="color:var(--ink-3);font-size:12px;flex:1;"></span>
           <button class="btn btn-primary btn-lg" id="btn-start-config">按此配置开始测验</button>
@@ -198,6 +313,21 @@ export function renderQuiz(session, navigate, refresh, stageId) {
         <div id="recommend-mode-slot" style="margin-top:10px;"></div>
       </div>`);
     area.appendChild(box);
+
+    // 判分严格度说明随选中档位就地变化（替换原静态一句）
+    const STRICT_HINTS = {
+      宽松: '要点对就给分，适合快速摸底',
+      适中: '标准判分：要点齐全即可得分，表述瑕疵不扣',
+      严格: '表述需完整准确，含糊或遗漏要点会扣分',
+      精进: '接近苛刻，专挑理解漏洞，适合查漏补缺',
+      苛刻: '吹毛求疵，满分极难'
+    };
+    const strictSel = box.querySelector('#quiz-strict');
+    const syncStrictHint = () => {
+      box.querySelector('#strict-hint').textContent = `${strictSel.value} = ${STRICT_HINTS[strictSel.value] || ''}`;
+    };
+    strictSel.addEventListener('change', syncStrictHint);
+    syncStrictHint();
 
     const totalN = () => Object.values(counts).reduce((a, b) => a + b, 0);
     const refreshCounts = () => {
@@ -236,6 +366,7 @@ export function renderQuiz(session, navigate, refresh, stageId) {
         });
         refreshCounts();
         box.querySelector('#quiz-strict').value = rec.strictness;
+        syncStrictHint();
         box.querySelector('#recommend-reason').textContent = rec.reason || '';
         const slot = box.querySelector('#recommend-mode-slot');
         if (rec.mode && rec.mode !== 'questions') {
@@ -641,18 +772,16 @@ export function renderQuiz(session, navigate, refresh, stageId) {
     area.innerHTML = '';
     const box = el(`
       <div class="card">
-        <h3>✍️ 你的回答草稿
-          <span class="chip chip-amber">AI 预审后可发布</span>
-        </h3>
         <div class="real-question-bar">
           <span class="zhihu-src zhihu">知乎问题</span>
           <b>${esc(q.title)}</b>
           <a href="${esc(q.url)}" target="_blank" rel="noopener noreferrer">查看原题 ↗</a>
         </div>
-        <textarea id="real-answer" class="real-answer" placeholder="像写知乎回答一样写下你的理解：先给结论，再讲为什么，最好带上你自己的例子或踩过的坑……"></textarea>
+        <label class="real-answer-label" for="real-answer">你的回答草稿</label>
+        <textarea id="real-answer" class="real-answer" maxlength="6000" aria-describedby="real-answer-hint" placeholder="先给结论，再解释为什么，最好带上自己的例子……"></textarea>
         <div class="toolbar">
+          <p class="real-answer-hint" id="real-answer-hint">30–6,000 字。学习评审、发布建议和社区反馈分别生成。</p>
           <button class="btn btn-primary btn-lg" id="btn-real-grade">提交草稿 → 看山预审</button>
-          <span style="color:var(--ink-3);font-size:12px;">对照社区回答按知识点评分，并按评审置信度回写掌握度（约 20~60 秒）</span>
         </div>
       </div>`);
     area.appendChild(box);
@@ -660,13 +789,14 @@ export function renderQuiz(session, navigate, refresh, stageId) {
       const btn = e.currentTarget;
       const answer = box.querySelector('#real-answer').value.trim();
       if (answer.length < 30) {
+        box.querySelector('#real-answer').focus();
         toast('写满 30 字再提交预审吧', 'err');
         return;
       }
       btn.disabled = true;
-      showOverlay('看山正在预审你的回答…', '对照这道题下的知乎回答评分；落在通过线边缘时会请知乎直答复核');
+      showOverlay('看山正在预审你的回答…', '先根据草稿中的证据评分，再整理发布建议和可用的社区对照。');
       try {
-        const { quiz: graded } = await api.quizRealGrade(stage.id, answer);
+        const { quiz: graded } = await api.quizRealGrade(stage.id, answer, quiz.id);
         hideOverlay();
         showRealResult(graded);
       } catch (err) {
@@ -680,13 +810,14 @@ export function renderQuiz(session, navigate, refresh, stageId) {
   // 社区参考的状态文案：评分时是否对照了该问题下的知乎回答摘要，取不到时如实说明
   function communityLabel(community) {
     if (!community) return '';
-    if (community.items.length) {
+    if (community.items?.length) {
       return community.status === 'degraded'
         ? `参考了 ${community.items.length} 条知乎回答（缓存于 ${Math.max(1, Math.round(community.cachedAt / 3600000))} 小时前）`
         : `参考了 ${community.items.length} 条知乎回答`;
     }
     return {
       empty: '该问题下暂无可用的回答摘要，按通用标准预审',
+      mismatch: '暂无可确认属于同一道题的回答摘要',
       unavailable: '知乎回答摘要暂时取不到，按通用标准预审',
       unconfigured: '未配置知乎开放平台密钥，按通用标准预审',
       degraded: '知乎回答摘要暂时取不到，按通用标准预审'
@@ -698,14 +829,19 @@ export function renderQuiz(session, navigate, refresh, stageId) {
     const result = quiz.result;
     const q = quiz.question;
     const conf = result.confidence;
+    const v2 = Boolean(result.gradeVersion?.startsWith('realquiz-v2'));
     const upd = result.masteryUpdate; // 掌握度回写记录（服务端返回：是否回写、前后值、权重）
     const second = result.secondJudge; // 第二裁判（知乎直答，仅边缘判分时调用）
     const community = quiz.community; // 该问题下的知乎回答摘要（评完才下发）
-    if (result.overall.score >= 80) {
+    if (result.overall.score >= 80 && (!v2 || conf?.verdict === 'pass')) {
       celebrate('看山为你运球庆祝！这篇回答预审拿到 ' + result.overall.score + ' 分！');
     }
     area.innerHTML = '';
-    const topicsWithMastery = result.topicScores.map((ts) => {
+    const topicsWithMastery = (v2 ? result.topicAssessments || [] : result.topicScores || []).map((ts) => {
+      if (v2) {
+        const writeback = upd?.topics?.find((t) => ts.topicId && t.topicId === ts.topicId);
+        return { ...ts, before: writeback?.before ?? null, after: writeback?.after ?? null };
+      }
       const topic = stage.topics.find((t) => t.name === ts.topic) || stage.topics.find((t) => t.name.includes(ts.topic) || ts.topic.includes(t.name));
       const rec = upd?.topics?.find((t) => t.name === topic?.name);
       return { ...ts, before: rec?.before ?? null, after: rec?.after ?? topic?.mastery ?? null };
@@ -713,6 +849,18 @@ export function renderQuiz(session, navigate, refresh, stageId) {
     // 判定说明：非边缘不提示；边缘时看第二裁判——同侧落定 / 分歧维持边缘 / 第二裁判不可用
     function verdictChip() {
       if (!conf?.edge) return '';
+      if (v2) {
+        const labels = {
+          low_sample: '有效评分不足', high_dispersion: '评审分歧较大',
+          insufficient_scope: '题目与阶段知识点的有效评估覆盖不足',
+          near_threshold: '接近通过线', split_votes: '单次评分位于通过线两侧'
+        };
+        const reason = (conf.reviewReasons || []).map((key) => labels[key]).filter(Boolean).join('、');
+        const outcome = conf.resolution === 'confirmed' ? '已由知乎直答确认'
+          : conf.resolution === 'disagreement' ? '复核与主评审仍有分歧，建议复盘'
+          : second?.note || '建议复盘或重试';
+        return `<p class="rr-conf">${esc([reason, outcome].filter(Boolean).join(' · '))}</p>`;
+      }
       if (conf.verdict === 'pass' || conf.verdict === 'fail') {
         const pass = conf.verdict === 'pass';
         return `<div class="chip ${pass ? 'chip-green' : 'chip-red'}" style="margin-top:10px;">⚖️ 主评审处于 60 分通过线边缘，已请知乎直答做第二裁判（${second.score} 分）：双评审一致，判定${pass ? '通过' : '未通过'}（综合 ${conf.finalScore} 分）</div>`;
@@ -731,80 +879,129 @@ export function renderQuiz(session, navigate, refresh, stageId) {
         : communityLabel(community)
       : '';
     const weights = [...new Set((upd?.topics || []).map((t) => t.weight))].map((w) => Math.round(w * 100) + '%').join(' / ');
+    const verdict = {
+      pass: ['通过', 'chip-green'],
+      fail: ['未通过', 'chip-red'],
+      borderline: ['边缘待复盘', 'chip-amber']
+    }[conf?.verdict];
+    const publication = v2 ? result.publication?.status || 'unavailable' : result.publishReady ? 'ready' : 'revise';
+    const publishFirst = publication === 'ready' && conf?.verdict !== 'borderline';
+    const publishLabel = { ready: '去知乎发布 ↗', revise: '去知乎完善并回答 ↗', unavailable: '查看知乎原题 ↗' }[publication];
+    const publishLink = `<a class="btn ${publishFirst ? 'btn-primary' : 'btn-outline'}" href="${esc(q.url)}" target="_blank" rel="noopener noreferrer">${esc(publishLabel)}</a>`;
+    const reviewLink = `<a class="btn ${publishFirst ? 'btn-outline' : 'btn-primary'}" href="#/review/${stage.id}">去复盘</a>`;
+    const dimensionLabels = { correctness: '正确性', coverage: '知识覆盖', reasoning: '推理与步骤', relevance: '切题' };
+    const topicLabels = { missing: '草稿未体现', not_assessed: '本题未考察', insufficient: '有效证据不足' };
     const panel = el(`
       <div class="card">
-        <h3>📮 以答代考 · 预审结果</h3>
+        <h2 id="real-result-heading" tabindex="-1">以答代考 · 预审结果</h2>
         <div class="real-question-bar">
           <span class="zhihu-src zhihu">知乎问题</span>
           <b>${esc(q.title)}</b>
           <a href="${esc(q.url)}" target="_blank" rel="noopener noreferrer">查看原题 ↗</a>
         </div>
-        <div class="score-ring">
-          <div>
-            <div class="score-num mc-${masteryLevel(result.overall.score)}">${result.overall.score}<span style="font-size:18px;">分</span></div>
-            <div style="color:var(--ink-3);font-size:12px;">预审得分${conf ? ` ± ${Math.ceil(conf.ci)} · ${conf.k} 次独立评审` : ''}${conf && conf.finalScore !== conf.mean ? ` · 融合第二裁判后综合 ${conf.finalScore} 分` : ''}</div>
-            <div style="color:var(--ink-3);font-size:12px;">${esc(communityLabel(community))}</div>
+        <div class="rr-head">
+          <div class="score-ring rr-score">
+            <div>
+              <div class="score-num mc-${masteryLevel(result.overall.score)}">${result.overall.score}<span class="rr-unit">分</span></div>
+              <div class="rr-conf">${v2
+                ? `学习得分 · ${conf?.k ?? 0}/${conf?.attempted ?? 3} 次主评审有效${Number.isFinite(conf?.sigma) ? ` · 评分标准差 ${conf.sigma} 分` : ''}`
+                : `主评审分${Number.isFinite(conf?.ci) ? ` ± ${Math.ceil(conf.ci)} 分` : ''}${conf ? ` · ${conf.k} 次主评审` : ''}${Number.isFinite(conf?.finalScore) && conf.finalScore !== conf.mean ? ` · 综合 ${conf.finalScore} 分` : ''}`}</div>
+              ${!v2 && communityUsed ? `<div class="rr-conf">参考 ${community.items.length} 条知乎回答</div>` : ''}
+              ${!v2 && community && !communityUsed ? `<div class="rr-conf-muted">${esc(communityLabel(community))}</div>` : ''}
+            </div>
+            <p style="flex:1;color:var(--ink-2);font-size:13.5px;">${multiline(result.overall.summary)}</p>
           </div>
-          <p style="flex:1;color:var(--ink-2);font-size:13.5px;">${multiline(result.overall.summary)}</p>
+          <div class="rr-flags">
+            ${verdict ? `<span class="chip ${verdict[1]}">过线判定 · ${verdict[0]}</span>` : ''}
+            <span class="chip chip-blue">发布建议 · ${{ ready: '可发布', revise: '建议完善', unavailable: '暂不可用' }[publication]}</span>
+            ${upd ? `<span class="chip ${upd.applied ? 'chip-green' : 'chip-amber'}">掌握度 · ${upd.applied ? '已回写' : '本次未回写'}</span>` : ''}
+            ${verdictChip()}
+            ${!v2 && conf && conf.reliable === false ? `<div class="chip chip-red">本次评审波动较大（σ=${conf.sigma}），结果仅供参考</div>` : ''}
+          </div>
+          ${v2 && result.publication?.reason ? `<p class="rr-conf">发布建议依据：${esc(result.publication.reason)}</p>` : ''}
+          <div class="quiz-actions row rr-actions">
+            ${publishFirst ? publishLink + reviewLink : reviewLink + publishLink}
+            <a class="btn btn-ghost" href="#/stages">← 返回路径</a>
+          </div>
         </div>
-        ${verdictChip()}
-        ${conf && conf.reliable === false ? `<div class="chip chip-red" style="margin-top:6px;">本次评审波动较大（σ=${conf.sigma}），结果仅供参考</div>` : ''}
-        ${result.strengths?.length
-          ? `<h4 class="card-sec-title">✨ 这篇回答的亮点</h4>${result.strengths.map((s) => `<div class="gap-item sev-低">✅ ${esc(s)}</div>`).join('')}`
-          : ''}
-        ${second?.status === 'ok'
-          ? `<h4 class="card-sec-title">⚖️ 第二裁判 · 知乎直答（${esc(second.model)}）
-              <span class="chip ${second.score >= 60 ? 'chip-green' : 'chip-red'}">${second.score} 分</span>
-            </h4>
-            ${second.summary ? `<div class="zhihu-summary" style="margin-top:4px;">${multiline(second.summary)}</div>` : ''}
-            ${second.increment ? `<div class="gap-item sev-中">💡 ${esc(second.increment)}</div>` : ''}`
-          : ''}
-        <h4 class="card-sec-title">📊 知识点得分${upd?.applied === false ? '（评审波动过大，本次不回写掌握度）' : '与回写后的掌握度'}</h4>
-        ${topicsWithMastery
-          .map(
-            (t) => `
-          <div class="result-topic">
-            <span class="name">${esc(t.topic)}</span>
-            <span class="chip ${t.score >= 80 ? 'chip-green' : t.score >= 50 ? 'chip-amber' : 'chip-red'}">得分 ${t.score}</span>
-            ${upd?.applied !== false && t.after !== null ? `<span class="chip chip-blue">掌握度 ${t.before !== null ? `${t.before}% → ` : ''}${t.after}%</span>` : ''}
-            <span style="color:var(--ink-2);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(t.comment)}</span>
-          </div>`
-          )
-          .join('')}
-        ${upd?.applied !== false && weights
-          ? `<p style="color:var(--ink-3);font-size:12px;margin-top:6px;">掌握度按评审置信度加权回写（本次权重 ${weights}）：评审噪声越小、有效评审次数越多，这次得分对掌握度的影响越大。</p>`
-          : ''}
-        ${result.suggestions?.length
-          ? `<h4 class="card-sec-title">🛠 发布前可以改进</h4>${result.suggestions.map((s) => `<div class="gap-item sev-中">💡 ${esc(s)}</div>`).join('')}`
-          : ''}
-        ${community
-          ? `<h4 class="card-sec-title">📚 社区是怎么答的
-              <span class="chip chip-gray">${esc(communityChip)}</span>
-            </h4>
-            ${communityUsed && diff?.increment ? `<div class="gap-item sev-低">✨ 你的增量：${esc(diff.increment)}</div>` : ''}
-            ${communityUsed && diff?.covered?.length ? `<div class="gap-item sev-低">✅ 社区共识里你讲到了：${diff.covered.map((s) => esc(s)).join('；')}</div>` : ''}
-            ${communityUsed && diff?.missing?.length ? `<div class="gap-item sev-中">⚠️ 社区常提、你还没讲到：${diff.missing.map((s) => esc(s)).join('；')}</div>` : ''}
-            ${community.items
-              .slice(0, 5)
+        <div class="rr-grid">
+          <div class="rr-col">
+            ${v2 ? `<h3 class="card-sec-title">学习得分明细</h3>
+              <dl class="rr-dimensions">${(result.overall.dimensions || []).map((d) => `
+                <div><dt>${esc(dimensionLabels[d.key] || d.key)}（权重 ${d.weight}%）</dt>
+                <dd>${d.score}/100 · ${esc(d.reason)}</dd>
+                ${d.evidence ? `<dd class="rr-evidence">草稿证据：${esc(d.evidence)}</dd>` : ''}</div>`).join('')}</dl>` : ''}
+            ${result.suggestions?.length
+              ? `<h3 class="card-sec-title">${v2 ? '下一步学习建议' : '🛠 发布前可以改进'}</h3>${result.suggestions.map((s) => `<div class="gap-item sev-中">💡 ${esc(s)}</div>`).join('')}`
+              : ''}
+            <h3 class="card-sec-title">📊 知识点得分${upd?.applied === false ? '（本次未回写掌握度）' : ''}</h3>
+            ${topicsWithMastery
               .map(
-                (it, i) => `
-            <div class="real-q-card">
-              <div class="zhihu-summary" style="font-size:13px;">${i + 1}. ${esc(it.summary)}</div>
-              <div class="zhihu-meta" style="margin:6px 0 0;"><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">查看这条回答 ↗</a></div>
-            </div>`
+                (t) => `
+              <div class="result-topic rt2">
+                <div class="rt-line">
+                  <span class="name">${esc(t.topic)}</span>
+                  <span class="rt-chips">
+                    ${Number.isFinite(t.score) ? `<span class="chip ${t.score >= 80 ? 'chip-green' : t.score >= 50 ? 'chip-amber' : 'chip-red'}">得分 ${t.score}</span>` : `<span class="chip chip-gray">${esc(topicLabels[t.state] || '证据不足')}</span>`}
+                    ${v2 && Number.isFinite(t.score) && !t.stable ? '<span class="chip chip-amber">评分差异较大</span>' : ''}
+                    ${upd?.applied !== false && t.after !== null ? `<span class="chip chip-blue">掌握度 ${t.before !== null ? `${t.before}% → ` : ''}${t.after}%</span>` : ''}
+                  </span>
+                </div>
+                <div class="rt-comment">${esc(t.comment)}</div>
+                ${v2 && t.evidence ? `<div class="rr-evidence">草稿证据：${esc(t.evidence)} · ${t.k} 次提供证据</div>` : ''}
+              </div>`
               )
               .join('')}
-            ${community.total > 5 ? `<p style="color:var(--ink-3);font-size:12px;margin-top:6px;">这道问题下共有 ${community.total} 条回答，以上为前 ${Math.min(5, community.items.length)} 条的摘要；完整讨论请看原题。</p>` : ''}`
-          : ''}
-        <div class="quiz-actions row">
-          <a class="btn btn-primary" href="${esc(q.url)}" target="_blank" rel="noopener noreferrer">${result.publishReady ? '🚀 去知乎发布这篇回答' : '📮 带着建议去知乎完善并回答'}</a>
-          <a class="btn btn-outline" href="#/review/${stage.id}">🔁 去复盘（沉淀经验）</a>
-          <a class="btn btn-ghost" href="#/stages">← 返回路径</a>
+            ${upd?.applied !== false && weights
+              ? `<p class="rr-conf">${v2 ? '已按有证据且一致的知识点回写' : '掌握度按评审置信度加权回写'}（本次权重 ${weights}）。</p>`
+              : ''}
+            ${result.strengths?.length
+              ? `<h4 class="card-sec-title">✨ 这篇回答的亮点</h4>${result.strengths.map((s) => `<div class="gap-item sev-低">✅ ${esc(s)}</div>`).join('')}`
+              : ''}
+          </div>
+          <div class="rr-col">
+            ${second?.status === 'ok'
+              ? `<h4 class="card-sec-title">⚖️ 第二裁判 · 知乎直答（${esc(second.model)}）
+                  <span class="chip ${second.score >= 60 ? 'chip-green' : 'chip-red'}">${second.score} 分</span>
+                </h4>
+                ${second.summary ? `<div class="zhihu-summary" style="margin-top:4px;">${multiline(second.summary)}</div>` : ''}
+                ${second.increment ? `<div class="gap-item sev-中">💡 ${esc(second.increment)}</div>` : ''}`
+              : ''}
+            <h4 class="card-sec-title">📚 社区是怎么答的
+              <span class="chip chip-gray">${esc(communityChip)}</span>
+            </h4>
+            ${v2 ? '<p class="rr-conf">独立生成的参考反馈，社区内容不参与学习计分。</p>' : ''}
+            ${v2 && result.communityFeedbackStatus === 'unavailable' ? '<p class="rr-conf">本次未生成社区对照建议，仍可查看同题摘要。</p>' : ''}
+            ${
+              community
+                ? `${
+                    communityUsed && diff
+                      ? `<div class="cc-table">
+                          ${diff.covered?.length ? `<div class="cc-row"><span class="cc-k">✅ 你讲到了</span><span>${diff.covered.map((s) => esc(s)).join('；')}</span></div>` : ''}
+                          ${diff.missing?.length ? `<div class="cc-row"><span class="cc-k">⚠️ 你没讲到</span><span>${diff.missing.map((s) => esc(s)).join('；')}</span></div>` : ''}
+                          ${diff.increment ? `<div class="cc-row"><span class="cc-k">✨ 你的增量</span><span>${esc(diff.increment)}</span></div>` : ''}
+                        </div>`
+                      : `<p style="color:var(--ink-2);font-size:13px;margin-top:6px;">${esc(communityLabel(community))}</p>`
+                  }
+                  ${(community.items || [])
+                    .slice(0, 5)
+                    .map(
+                      (it, i) => `
+                  <div class="real-q-card">
+                    <div class="zhihu-summary" style="font-size:13px;">${i + 1}. ${esc(it.summary)}</div>
+                    <div class="zhihu-meta" style="margin:6px 0 0;"><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">查看这条回答 ↗</a></div>
+                  </div>`
+                    )
+                    .join('')}
+                  ${community.total > 5 ? `<p style="color:var(--ink-3);font-size:12px;margin-top:6px;">这道问题下共有 ${community.total} 条回答，以上为前 ${Math.min(5, community.items.length)} 条的摘要；完整讨论请看原题。</p>` : ''}`
+                : `<p style="color:var(--ink-2);font-size:13px;margin-top:6px;">本次评分未对照社区回答。</p>`
+            }
+          </div>
         </div>
         <p style="color:var(--ink-3);font-size:12px;margin-top:8px;">发布后欢迎回来复盘；这篇回答就是你这条学习路径的真实产出。</p>
       </div>`);
     area.appendChild(panel);
-    area.scrollIntoView({ behavior: 'smooth' });
+    panel.querySelector('#real-result-heading').focus();
     refresh().catch(() => {});
   }
 

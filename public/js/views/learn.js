@@ -25,14 +25,14 @@ export function renderLearn(session, navigate, refresh, stageId) {
         <p class="page-sub">${esc(stage.goal || '')} ${stage.start ? `· ${stage.start} ~ ${stage.end}（${stage.weeks} 周）` : ''}</p>
       </div>
 
-      <div class="cols">
+      <div class="cols learn-layout">
         <!-- 左主栏：学习笔记 -->
         <div class="card">
           <h3>📝 学习笔记
             <span class="chip chip-blue">Markdown · 所见即所得</span>
             <span style="color:var(--ink-3);font-size:12px;font-weight:400;margin-left:auto;">${note.updatedAt ? `上次保存 ${fmtDate(note.updatedAt)}` : '支持标题 / 列表 / 代码块 / 表格 / 引用等语法'}</span>
           </h3>
-          <div id="note-editor" class="note-editor ${getTheme() === 'dark' ? 'toastui-editor-dark' : ''}"></div>
+          <div id="note-editor" class="note-editor ${getTheme() === 'dark' ? 'toastui-editor-dark' : ''}" role="region" aria-label="学习笔记编辑器"></div>
           <div class="note-meta-bar">
             <button class="btn btn-outline btn-sm" id="btn-save">💾 保存笔记</button>
             <button class="btn btn-primary btn-sm" id="btn-organize">🐾 看山帮你整理笔记</button>
@@ -67,17 +67,17 @@ export function renderLearn(session, navigate, refresh, stageId) {
           </div>
 
           <div class="card">
-            <h3>🔍 知乎相关讨论
-              <span id="zhihu-cache-hint" style="color:var(--ink-3);font-size:12px;font-weight:400;margin-left:auto;"></span>
-            </h3>
-            <div id="zhihu-slot"><div class="zhihu-status">正在从知乎检索本阶段的实测经验与权威资料…</div></div>
-          </div>
-
-          <div class="card">
             <h3>🕳️ 知识缺口</h3>
             <div id="gaps-slot">
               ${note.gaps ? renderGaps(note.gaps) : '<div class="chart-empty" style="padding:30px 0;">写下学习笔记后，点击「检测知识缺口」，AI 会对照路径知识点找出你的理解盲区</div>'}
             </div>
+          </div>
+
+          <div class="card">
+            <h3>🔍 知乎相关讨论
+              <span id="zhihu-cache-hint" style="color:var(--ink-3);font-size:12px;font-weight:400;margin-left:auto;"></span>
+            </h3>
+            <div id="zhihu-slot" role="status"><div class="zhihu-status">正在从知乎检索本阶段的实测经验与权威资料…</div></div>
           </div>
 
           <div class="card" style="text-align:center;">

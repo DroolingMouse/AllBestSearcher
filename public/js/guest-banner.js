@@ -14,21 +14,33 @@ function ensureDom() {
   banner = document.createElement('div');
   banner.className = 'guest-banner';
   banner.innerHTML = `
-    <span class="gb-text">🚀 体验模式<span class="gb-budget"></span> ·
-      <a href="javascript:void(0)" class="gb-up">注册解锁完整额度</a></span>
-    <button class="gb-close" title="本次会话不再显示">✕</button>`;
-  document.body.appendChild(banner);
-  banner.querySelector('.gb-up').addEventListener('click', () => { location.hash = '#/me'; });
+    <span class="gb-text">🚀 体验模式<span class="gb-budget" role="status"></span></span>
+    <button type="button" class="gb-up">用知乎登录解锁完整额度</button>
+    <button type="button" class="gb-close" aria-label="本次会话关闭体验提示">✕</button>`;
+  document.getElementById('app').before(banner);
+  // 点击升级：直接拉起知乎 OAuth 授权页（服务端下发 authorize 地址）；未配置/失败则退回登录页
+  banner.querySelector('.gb-up').addEventListener('click', async () => {
+    try {
+      const out = await api.zhihuLoginAuthorize();
+      if (out.status === 'not_configured') {
+        location.hash = '#/auth';
+        return;
+      }
+      location.href = out.url;
+    } catch {
+      location.hash = '#/auth';
+    }
+  });
   banner.querySelector('.gb-close').addEventListener('click', () => {
     sessionStorage.setItem(DISMISS_KEY, '1');
     hide();
+    document.getElementById('main').focus();
   });
   return banner;
 }
 
 function hide() {
   document.querySelector('.guest-banner')?.remove();
-  document.body.classList.remove('has-guest-banner');
 }
 
 async function loadBudget() {
@@ -49,7 +61,6 @@ export async function syncGuestBanner(user) {
     return;
   }
   const banner = ensureDom();
-  document.body.classList.add('has-guest-banner');
   const out = await loadBudget();
   const slot = banner.querySelector('.gb-budget');
   if (!slot) return;

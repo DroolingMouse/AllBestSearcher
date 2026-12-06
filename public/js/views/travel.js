@@ -5,19 +5,22 @@ import { el, esc, toast } from '../ui.js';
 
 const STOP_ICON = { 景点: '🏞️', 美食: '🍜', 体验: '🎡', 住宿: '🏠' };
 
-// 是否已完成全部阶段（与沙盘生长 100% 同口径）
-const allDone = (route, completed) => completed >= route.stations.length - 1;
+export function isTravelUnlocked(plan, route) {
+  if (!plan.stages.length || !route?.stations?.length || route.needsRefresh) return false;
+  const stationIds = new Set(route.stations.map((station) => station.stageId));
+  return plan.stages.every((stage) => stage.status === 'reviewed' && stationIds.has(stage.id));
+}
 
 /* ---- 沙盘下方的攻略卡片：已就绪 / 毕业礼物（100%）/ 预告（未完成） ---- */
 
-export function renderTravelCard(box, { plan, route, completed, onGenerate }) {
+export function renderTravelCard(box, { plan, route, onGenerate }) {
   if (!box) return;
   if (!route?.stations?.length) {
     box.innerHTML = '';
     return;
   }
-  const n = route.stations.length;
-  const done = allDone(route, completed);
+  const n = plan.stages.length;
+  const done = isTravelUnlocked(plan, route);
   const places = route.stations.map((st) => st.place).join(' → ');
   // 路线换了省份后，旧攻略不再匹配，视为过期（服务端下次生成会覆盖）
   const travel = plan.travel?.province === route.province ? plan.travel : null;
@@ -25,7 +28,7 @@ export function renderTravelCard(box, { plan, route, completed, onGenerate }) {
     const btn = box.querySelector(`[data-act="${act}"]`);
     if (btn) btn.addEventListener('click', fn);
   };
-  const open = () => openTravelModal({ plan, route, completed, onGenerate });
+  const open = () => openTravelModal({ plan, route, onGenerate });
 
   if (travel?.days?.length) {
     // 阶段改名 / 增删后攻略与路线对不上：标记为过期，主按钮改为重新写
@@ -33,7 +36,7 @@ export function renderTravelCard(box, { plan, route, completed, onGenerate }) {
     box.innerHTML = `
       <div class="travel-card travel-ready">
         <div class="travel-card-main">
-          <b>🎓 看山写的毕业旅行攻略${stale ? '（阶段已修改，内容可能对不上）' : '已就绪'}</b>
+          <b>${done ? '🎓 毕业旅行攻略已就绪' : '🗺️ 毕业旅行攻略预览'}${stale ? '（阶段已修改，内容可能对不上）' : ''}</b>
           <span>${esc(travel.title)} · ${travel.days.length} 天 · 云游${esc(route.province)}${stale ? ' · 建议按新的阶段重新写一份' : ''}</span>
         </div>
         <div class="row" style="gap:8px;flex-wrap:wrap;">
@@ -48,8 +51,7 @@ export function renderTravelCard(box, { plan, route, completed, onGenerate }) {
   if (done) {
     box.innerHTML = `
       <div class="travel-card travel-reward">
-        <span class="travel-badge">🎁 毕业礼物</span>
-        <h3>🎓 毕业快乐！这条路线你已经在沙盘上开完了</h3>
+        <h3>🎁 毕业快乐！学习路线已全部完成</h3>
         <p>「${esc(plan.title)}」的全部 ${n} 个阶段都复盘完成，沙盘长满了。看山准备了一份毕业礼物：把你在沙盘上云游过的这条路线——${esc(places)}——变成一条真的可以出发的旅行路线。每一站都对应你走过的一个学习阶段，学过的东西，去现场再看一遍。</p>
         <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px;">
           <button class="btn btn-primary" data-act="gen">🗺️ 让看山写毕业旅行攻略</button>
@@ -61,14 +63,14 @@ export function renderTravelCard(box, { plan, route, completed, onGenerate }) {
   }
   box.innerHTML = `
     <div class="travel-card travel-teaser">
-      <span>🎁 <b>毕业礼物预告</b>：把全部 ${n} 个阶段的复盘都完成后，看山会把你云游过的这条路线写成一份真实可出发的旅行攻略，作为毕业礼物。</span>
+      <span>🎁 <b>毕业礼物预告</b>：${route.needsRefresh ? '请先重新生成路线。' : ''}把全部 ${n} 个阶段的复盘都完成后，看山会把你云游过的这条路线写成一份真实可出发的旅行攻略，作为毕业礼物。</span>
       <button class="btn btn-ghost btn-sm" data-act="gen">先看看它会长什么样 →</button>
     </div>`;
   bind('gen', onGenerate);
 }
 
 // 生成中的进度卡：分步点亮 + 计时；返回停止函数
-export function travelProgress(box, route) {
+export function travelProgress(box, route, unlocked) {
   const steps = [
     '翻遍知乎上关于各站的攻略和高赞经验',
     '挑出值得去的景点、必吃的美食和实用提示',
@@ -78,7 +80,7 @@ export function travelProgress(box, route) {
   const places = route.stations.map((st) => st.place).join(' → ');
   box.innerHTML = `
     <div class="travel-card travel-busy">
-      <h3>🗺️ 看山正在写你的毕业旅行攻略</h3>
+      <h3>🗺️ 看山正在写${unlocked ? '你的毕业旅行攻略' : '毕业旅行攻略预览'}</h3>
       <p class="travel-route">${esc(places)}</p>
       <ol class="travel-steps">${steps.map((s, i) => `<li data-step="${i}" class="done">${s}</li>`).join('')}</ol>
       <p class="travel-note">约 30~60 秒，看山写得比较认真…（已用 <b class="travel-elapsed">0</b> 秒）</p>
@@ -101,10 +103,10 @@ export function travelProgress(box, route) {
 
 /* ---- 攻略弹窗 ---- */
 
-export function openTravelModal({ plan, route, completed, onGenerate }) {
+export function openTravelModal({ plan, route, onGenerate }) {
   const travel = plan.travel?.province === route.province ? plan.travel : null;
   if (!travel?.days?.length) return;
-  const preview = !allDone(route, completed);
+  const preview = !isTravelUnlocked(plan, route);
   const places = route.stations.map((st) => st.place).join(' → ');
   const src = (idx) => travel.sources.find((s) => s.idx === idx);
   const date = travel.generatedAt ? travel.generatedAt.slice(0, 10) : '';
@@ -145,12 +147,12 @@ export function openTravelModal({ plan, route, completed, onGenerate }) {
         <div class="modal-head travel-modal-head">
           <div>
             <b>🗺️ 毕业旅行攻略 · 云游${esc(route.province)}</b>
-            <div class="travel-modal-sub">这条路线你已经在沙盘上开完了，现在，把它开到现实里。</div>
+            <div class="travel-modal-sub">${preview ? '先看看沿途有哪些值得探索的地方。' : '这条路线你已经在沙盘上开完了，现在，把它开到现实里。'}</div>
           </div>
           <button class="modal-close" title="关闭">✕</button>
         </div>
         <div class="travel-body">
-          ${preview ? '<div class="chip chip-amber" style="margin-bottom:10px;">预览版 · 把全部阶段的复盘完成后，这份攻略才会正式解锁</div>' : ''}
+          ${preview ? '<div class="chip chip-amber" style="margin-bottom:10px;">预览版 · 完成全部阶段复盘，并确保地图路线与当前计划一致，即可解锁</div>' : ''}
           <h2 class="travel-title">${esc(travel.title)}</h2>
           <p class="travel-lead">${esc(travel.lead)}</p>
           <div class="travel-meta">路线：${esc(places)} ｜ 对应学习计划：${esc(plan.title)}${date ? ` ｜ 看山整理于 ${date}` : ''}</div>

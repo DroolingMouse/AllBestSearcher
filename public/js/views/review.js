@@ -28,7 +28,7 @@ export function renderReview(session, navigate, refresh, stageId) {
         <h1>🔁 阶段复盘 · ${esc(stage.name)}
           <span class="page-actions"><a class="btn btn-outline btn-sm" href="#/stages">← 返回路径</a></span>
         </h1>
-        <p class="page-sub">AI 综合本阶段测验结果、笔记与知识缺口做复盘，沉淀「错误经验」与「正面经验」，后续规划会主动提醒。</p>
+        <p class="page-sub">回顾测验、笔记和知识缺口，把可复用的经验留给下一阶段。</p>
       </div>
       <div id="review-area"></div>
     </div>`);
@@ -266,7 +266,7 @@ export function renderExperiences(session) {
           <span class="chip chip-green">${positives.length} 条正面经验</span>
           <span class="chip chip-red">${errors.length} 条错误经验</span>
         </div>
-        <p class="page-sub">由阶段复盘与手动添加共同沉淀。后续的规划、出题与路径调整都会主动参考；觉得没用的经验可以随时移除。</p>
+        <p class="page-sub">管理复盘留下的经验，也可以手动补充。</p>
       </div>
 
       <div id="exp-add-slot" style="display:none;margin-bottom:16px;"></div>

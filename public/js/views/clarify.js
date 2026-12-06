@@ -19,16 +19,16 @@ export function renderClarifyPage(navigate) {
         <h1>🧭 方向澄清
           <span class="page-actions"><a class="btn btn-outline btn-sm" href="#/home">← 返回</a></span>
         </h1>
-        <p class="page-sub">不用一次说清要学什么——看山结合你的知乎兴趣给你候选方向，聊着聊着就清楚了。</p>
+        <p class="page-sub">说说你感兴趣的事，选一个方向继续探索。</p>
       </div>
       <div class="clarify-layout">
-        <div class="card chat-box">
-          <div class="chat-list" id="clarify-chat"></div>
+        <div class="card chat-box clarify-conversation">
+          <div class="chat-list" id="clarify-chat" role="log" aria-label="方向澄清对话"></div>
           <div class="chat-input">
-            <textarea id="clarify-input" placeholder="随便说说你的感觉，或点右边候选的编号……${isCoarse() ? '' : '（Enter 发送）'}"></textarea>
+            <textarea aria-label="学习方向" id="clarify-input" placeholder="随便说说你的感觉，或选择候选方向的编号……${isCoarse() ? '' : '（Enter 发送）'}"></textarea>
             <button class="btn btn-primary" id="clarify-send">发送</button>
           </div>
-          <div style="display:flex;justify-content:space-between;color:var(--ink-3);font-size:11.5px;padding:8px 12px;">
+          <div class="clarify-progress">
             <span id="clarify-round">第 0 / ${MAX_ROUNDS} 轮</span>
             <span>候选标 🎯 即可直接作为学习目标</span>
           </div>
@@ -48,7 +48,7 @@ export function renderClarifyPage(navigate) {
   const roundEl = page.querySelector('#clarify-round');
 
   // 左栏开场：避免授权门期间聊天区全空
-  chat.appendChild(msgAi('我是看山——右边的候选方向会从我们的对话里一层层长出来，随时也可以直接打字告诉我你的感觉。'));
+  chat.appendChild(msgAi('我是看山——候选方向会从我们的对话里一层层长出来，随时也可以直接打字告诉我你的感觉。'));
 
   mountClarifyRounds(extra, {
     returnTo: 'clarify',

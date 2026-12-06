@@ -125,7 +125,7 @@ export function renderAlbum(session) {
             ${plan.title ? `<span class="chip chip-green">${esc(plan.title)}</span>` : ''}
           </span>
         </h1>
-        <p class="page-sub">学习路上的高光时刻都会收进这里——去地图页点「📸 打卡这一刻」，把小火车正在穿越的沙盘拍下来吧。</p>
+        <p class="page-sub">回看阶段里程碑和地图照片。可在学习地图里拍照打卡。</p>
       </div>
       ${!session?.plan
         ? `<div class="card chart-empty" style="margin-bottom:14px;">${kanshan('sleep', 92)}<div style="text-align:left;"><b>还没有新建计划，看山的相机存储卡空空的</b><br/><span style="color:var(--ink-3);font-size:12.5px;">建好计划、点亮学习地图后，这里会存满旅程高光。<a href="#/new-plan" style="color:var(--primary);">去新建第一个计划 →</a></span></div></div>`
@@ -149,7 +149,7 @@ export function renderAlbum(session) {
   const renderFilters = () => {
     filterBox.innerHTML = FILTERS.map(
       ([key, label]) =>
-        `<button class="chip ${albumFilter === key ? 'chip-blue' : 'chip-gray'} ab-filter" data-f="${key}" style="cursor:pointer;">${label}</button>`
+        `<button class="chip ${albumFilter === key ? 'chip-blue' : 'chip-gray'} ab-filter" data-f="${key}" aria-pressed="${albumFilter === key}">${label}</button>`
     ).join('');
     filterBox.querySelectorAll('.ab-filter').forEach((b) => {
       b.addEventListener('click', () => {

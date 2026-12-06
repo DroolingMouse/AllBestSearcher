@@ -69,10 +69,11 @@ function renderSidebar() {
   const sidebar = document.getElementById('sidebar');
   const hash = location.hash || '#/home';
   const loggedIn = Boolean(getToken());
+  document.getElementById('compact-brand').hidden = !loggedIn || !hash.startsWith('#/home');
   // 分组激活判定（用于「默认折叠 + 激活组自动展开」）
-  const inLoop = (h) => ['#dashboard', '#stages', '#plan', '#learn', '#quiz'].some((p) => h.startsWith(p));
-  const inReview = (h) => ['#review', '#experiences'].some((p) => h.startsWith(p));
-  const inMine = (h) => ['#home', '#me', '#new-plan'].some((p) => h.startsWith(p));
+  const inLoop = (h) => ['#/dashboard', '#/stages', '#/plan', '#/learn', '#/quiz'].some((p) => h.startsWith(p));
+  const inReview = (h) => ['#/review', '#/experiences'].some((p) => h.startsWith(p));
+  const inMine = (h) => ['#/home', '#/me', '#/new-plan', '#/clarify', '#/diagnosis'].some((p) => h.startsWith(p));
   const inAssets = (h) => h.startsWith('#/assets');
   // 额度悬浮窗跟随登录态显隐（悬浮窗本体挂在 body 上，不随侧边栏重渲染丢失）
   setQuotaWidgetVisible(loggedIn);
@@ -102,8 +103,9 @@ function renderSidebar() {
   const stageReady = Boolean(session?.plan?.stages?.length);
   const navItem = (href, icon, label, { disabled = false, active = false, badge = '', cls = '' } = {}) => `
     <a class="nav-item ${cls} ${active ? 'active' : ''} ${disabled ? 'is-disabled' : ''}" href="${disabled ? 'javascript:void(0)' : href}"
-       ${disabled ? 'title="先生成学习路径后可用"' : ''}>
-      <span class="icon">${icon}</span>${label}${badge ? `<span class="nav-badge">${badge}</span>` : ''}
+       ${disabled ? 'aria-disabled="true" tabindex="-1" title="先生成学习路径后可用"' : ''}
+       ${active && !disabled ? 'aria-current="page"' : ''}>
+      <span class="icon" aria-hidden="true">${icon}</span>${label}${badge ? `<span class="nav-badge">${badge}</span>` : ''}
     </a>`;
 
   const expCount = session?.experiences?.length || 0;
@@ -185,13 +187,15 @@ function renderSidebar() {
         navItem('#/assets/album', '📷', '相册', { active: hash.startsWith('#/assets/album') })
       ].join(''), inAssets(hash))}
     </div>
-    <div class="user-block ${hash.startsWith('#/me') ? 'is-active' : ''}" id="user-block" title="查看我的主页">
+    <div class="user-block ${hash.startsWith('#/me') ? 'is-active' : ''}" id="user-block">
+      <a class="user-profile-link" href="#/me" aria-label="我的主页" ${hash.startsWith('#/me') ? 'aria-current="page"' : ''}>
       <div class="avatar">${currentUser?.avatarUrl ? `<img class="avatar-img" src="${esc(currentUser.avatarUrl)}" alt="" referrerpolicy="no-referrer" />` : esc((currentUser?.nickname || currentUser?.username || '？').slice(0, 1).toUpperCase())}</div>
       <div class="info">
         <div class="name">${esc(currentUser?.nickname || currentUser?.username || '')}</div>
         <div class="id">@${esc(currentUser?.username || '')}</div>
       </div>
-      <button id="btn-logout" title="退出登录">⎋</button>
+      </a>
+      <button id="btn-logout" aria-label="退出登录">⎋</button>
     </div>
     <div class="sidebar-foot">
       2026 知乎黑客松 S3 · Demo<br/>
@@ -209,11 +213,6 @@ function renderSidebar() {
   });
 
   sidebar.querySelector('#btn-logout').addEventListener('click', logout);
-  // 点头像/昵称/账号区域进入「我的」页（退出按钮除外）
-  sidebar.querySelector('#user-block')?.addEventListener('click', (e) => {
-    if (e.target.closest('#btn-logout')) return;
-    location.hash = '#/me';
-  });
   // 计划切换器：点选计划即切换活动计划并刷新当前视图
   sidebar.querySelectorAll('.ps-item').forEach((btn) => {
     btn.addEventListener('click', async () => {
@@ -237,16 +236,16 @@ function renderTabbar() {
   const bar = document.getElementById('tabbar');
   if (!bar) return;
   if (!getToken()) {
-    bar.style.display = 'none';
+    bar.hidden = true;
     return;
   }
   const hash = location.hash || '#/home';
   const tab = (href, icon, label, match) => `
-    <a class="tabbar-item ${match(hash) ? 'active' : ''}" href="${href}">
-      <span class="ticon">${icon}</span><span>${label}</span>
+    <a class="tabbar-item ${match(hash) ? 'active' : ''}" href="${href}" ${match(hash) ? 'aria-current="location"' : ''}>
+      <span class="ticon" aria-hidden="true">${icon}</span><span>${label}</span>
     </a>`;
   // 显示与否交给 CSS 媒体查询（仅窄屏显示），避免行内样式在桌面端误显示
-  bar.style.display = '';
+  bar.hidden = false;
   // 四个一级 Tab 对齐桌面侧边栏分组；一级页（学习闭环/资产）以宫格图标直达各二级页面
   bar.innerHTML = `
     ${tab('#/home', '🗂️', '首页', (h) => ['#/home', '#/new-plan', '#/clarify', '#/diagnosis'].some((p) => h.startsWith(p)))}
@@ -299,7 +298,7 @@ function updateBackBtn() {
   if (!backBtn) return;
   const view = (location.hash || '#/home').replace('#/', '').split('/')[0].split('?')[0];
   const show = getToken() && view !== 'home' && view !== 'auth';
-  backBtn.style.display = show ? '' : 'none';
+  backBtn.hidden = !show;
 }
 
 function initGlobalBack() {
@@ -310,7 +309,7 @@ function initGlobalBack() {
   backBtn.title = '返回上一页';
   backBtn.textContent = '← 返回';
   backBtn.addEventListener('click', goBack);
-  document.body.appendChild(backBtn);
+  document.getElementById('app-return').prepend(backBtn);
   updateBackBtn();
 }
 
@@ -322,31 +321,38 @@ async function route() {
   const view = (parts[0] || 'home').split('?')[0] || 'home';
   const arg = parts[1];
   const main = document.getElementById('main');
+  updateBackBtn();
+  // 知乎登录回跳（#/auth?zlogin=… 换发 token｜?oauth=error 展示失败原因）：已持有 token 时也必须放行到登录页。
+  // 游客 localStorage 里留着体验 token，若被登录守卫弹回首页，一次性登录码就被丢弃，永远停在游客态
+  const oauthBack = view === 'auth' && /(?:^|&)(?:zlogin=|oauth=error)/.test((parts[0] || '').split('?')[1] || '');
 
-  // 登录守卫：未登录一律去登录页；已登录访问 #/auth 则回首页
+  // 登录守卫：未登录一律去登录页；已登录访问 #/auth 则回首页（知乎登录回跳除外，见上）
   if (!getToken()) {
     setTutorContext(null);
     if (view !== 'auth') {
       location.replace('#/auth');
       return;
     }
+    main.dataset.view = 'auth';
     renderAuth();
     renderSidebar();
     renderTabbar();
     return;
   }
-  if (view === 'auth') {
+  if (view === 'auth' && !oauthBack) {
     location.replace('#/home');
     return;
   }
+  main.dataset.view = view === 'assets' ? (arg || 'map')
+    : view === 'plan' && arg === 'edit' ? 'plan-edit' : view;
 
-  // 记录应用内导航轨迹（返回按钮用）：中转替换跳转不经过这里
-  if (lastHash && lastHash !== hash) {
+  // 记录应用内导航轨迹（返回按钮用）：中转替换跳转不经过这里；
+  // 知乎登录回跳页是一次性中转页，登录码单次有效，回退到它只会换来「登录码已过期」，同样不入栈
+  if (lastHash && lastHash !== hash && !oauthBack) {
     navStack.push(lastHash);
     if (navStack.length > 40) navStack.shift();
   }
-  lastHash = hash;
-  updateBackBtn();
+  lastHash = oauthBack ? '' : hash;
 
   // 每次路由都拉取最新状态，避免会话变更后使用旧数据渲染
   try {
@@ -354,13 +360,17 @@ async function route() {
   } catch (err) {
     console.error('加载状态失败', err);
   }
-  if (!getToken() || (location.hash || '').startsWith('#/auth')) return;
+  if (!getToken() || ((location.hash || '').startsWith('#/auth') && !oauthBack)) return;
   setTutorContext(session);
   // 新手指南：首次注册 / 登录后自动展示一次（服务端按账号记录，可在「我的」页回看）
   maybeShowOnboarding(currentUser);
 
   try {
     switch (view) {
+      case 'auth':
+        // 仅知乎登录回跳会走到这里（其余 #/auth 已被登录守卫转回首页）
+        renderAuth();
+        break;
       case 'home':
         renderHome(session, plans, navigate, refresh);
         break;
@@ -425,10 +435,22 @@ async function route() {
 
 async function boot() {
   initTheme();
+  document.getElementById('app-return').insertAdjacentHTML('afterbegin',
+    `<span class="compact-brand" id="compact-brand" hidden>${kanshan('idle', 24, '', '')}<span>${APP_NAME}</span></span>`);
   initTutor();
   initGlobalBack();
   if (!getToken() && !location.hash) location.replace('#/auth');
-  window.addEventListener('hashchange', route);
+  document.querySelector('.skip-link').addEventListener('click', (event) => {
+    event.preventDefault();
+    document.getElementById('main').focus();
+  });
+  window.addEventListener('hashchange', async () => {
+    const targetHash = location.hash;
+    await route();
+    if (location.hash === targetHash && !document.querySelector('.ob-mask')) {
+      document.getElementById('main').focus();
+    }
+  });
   await route();
 }
 

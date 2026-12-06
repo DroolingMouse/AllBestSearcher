@@ -16,6 +16,7 @@ import {
   setFlag as dbSetFlag,
   setUserOpenId as dbSetUserOpenId,
   setUserAvatar as dbSetUserAvatar,
+  listUsersByOpenId as dbListUsersByOpenId,
   getFlagByKey as dbGetFlagByKey,
   listAlbumPhotos,
   insertAlbumPhoto,
@@ -27,8 +28,8 @@ import {
   extractToken,
   findUserByUsername,
   findUserByIdentity,
-  findUserByOpenId,
   bindZhihuIdentity,
+  upgradeGuestToReal,
   issueToken,
   publicUser,
   resolveToken,
@@ -68,6 +69,7 @@ import { REGION_CITIES, REGIONS } from './geo.js';
 import { zhihuQuota, isZhihuConfigured, questionAnswers, zhihuSearch } from './zhihu.js';
 import { fetchStageResources, enrichPlanResources } from './stage-search.js';
 import { findStageQuestions, gradeRealAnswer } from './realquiz.js';
+import { RUBRIC_VERSION, evidenceTopics } from './realquiz-scoring.js';
 import { inspireDirections } from './inspire.js';
 import { buildTravelGuide } from './travel.js';
 import {
@@ -123,7 +125,7 @@ const router = Router();
    评委/路演场景不该被"注册"挡住：一次点击即建一个隔离的游客账号并注入示例计划。
    - 数据隔离：每个游客是独立 user + 独立 plan，互相改不坏（比共享 demo 账号安全）；
    - 配额隔离：游客走更紧的 AI 预算，避免刷爆 DeepSeek 余额；
-   - 可升级：游客在「我的」页仍可绑知乎 OAuth，绑上就是正式账号；
+   - 可升级：游客用知乎登录后原地升级为正式账号（user id 不变、数据全保留），见 oauth 登录流 / login-exchange；
    - 可清理：用户名统一 guest_ 前缀，按前缀即可批量清理（见 README）。 */
 const GUEST_PREFIX = 'guest_';
 const isGuestUser = (user) => String(user?.username || '').startsWith(GUEST_PREFIX);
@@ -272,11 +274,7 @@ function requirePlan(session) {
   return session.plan;
 }
 
-// 测验结果回写掌握度：旧掌握度与本次得分加权融合。
-// 带评审置信度（以答代考）时按精度加权（docs/以答代考评分信度效度方法.md §五）：
-// 把「有效评审次数 / 噪声方差」当作新证据的强度——σ=5、K=3 时权重恰为历史值 0.65，
-// 噪声越大、评审越少，本次得分对掌握度的影响越小；评审不可信（CV>15%）则不回写。
-// 不带置信度的测验（出题式/聊天式）维持固定 0.65。返回回写记录供前端展示与测试校验。
+// 评分 v2 使用知识点自身的证据和波动；出题式、聊天式及旧格式沿用原有权重。
 const MASTERY_BASE_SIGMA = 5;
 const MASTERY_BASE_WEIGHT = 0.65;
 const MASTERY_PRIOR_PRECISION = (3 / MASTERY_BASE_SIGMA ** 2) * ((1 - MASTERY_BASE_WEIGHT) / MASTERY_BASE_WEIGHT);
@@ -289,26 +287,30 @@ function masteryWeight(sigma, k) {
   return Math.round(Math.min(0.85, Math.max(0.1, w)) * 100) / 100;
 }
 
-function writeBackMastery(stage, topicScores, confidence) {
+function writeBackMastery(stage, topicScores, confidence, gradeVersion) {
+  const isV2 = gradeVersion === RUBRIC_VERSION;
   if (confidence && confidence.reliable === false) {
-    return { applied: false, reason: 'unreliable', topics: [] };
+    return { applied: false, reason: isV2 ? 'pending_review' : 'unreliable', topics: [] };
   }
   const updated = [];
   for (const ts of topicScores || []) {
-    const topic = matchTopic(stage, ts.topic);
+    const topic = isV2
+      ? stage.topics.find((t) => ts.topicId && t.id === ts.topicId)
+      : matchTopic(stage, ts.topic);
     if (!topic) continue;
     const score = clampPct(ts.score);
     // 知识点自身的评审次数 ≥2 时用它的 σ，否则退回整体有效噪声
     const sigma = confidence ? ts.sigma ?? confidence.sigmaEff ?? MASTERY_BASE_SIGMA : null;
-    const weight = confidence ? masteryWeight(sigma, confidence.kEff) : MASTERY_BASE_WEIGHT;
+    const weight = isV2 ? Math.min(0.45, masteryWeight(sigma, ts.k))
+      : confidence ? masteryWeight(sigma, confidence.kEff) : MASTERY_BASE_WEIGHT;
     const before = clampPct(topic.mastery);
     topic.mastery = clampPct(before * (1 - weight) + score * weight);
-    updated.push({ name: topic.name, score, sigma, weight, before, after: topic.mastery });
+    updated.push({ ...(isV2 ? { topicId: topic.id } : {}), name: topic.name, score, sigma, weight, before, after: topic.mastery });
   }
   // 如实上报：一条都没匹配上（如模型漏输出 topicScores）绝不能谎报 applied:true——
   // 那会让前端显示「已回写」而热力图全灰（邀测 s1 事故的根因）
   if (updated.length === 0) {
-    return { applied: false, reason: 'no_topic_scores', topics: [] };
+    return { applied: false, reason: isV2 ? 'insufficient_evidence' : 'no_topic_scores', topics: [] };
   }
   return { applied: true, reason: '', topics: updated };
 }
@@ -1255,33 +1257,61 @@ router.post('/quiz/real/pick', (req, res) => {
   res.json({ quiz: sanitizeSession(session).quizzes.find((q) => q.id === quiz.id) });
 });
 
-// 以答代考：AI 预审回答草稿，按知识点评分并回写掌握度
+const activeRealGradings = new Set();
+const realGradingScope = (stage, question) => JSON.stringify([
+  stage.name, stage.goal, evidenceTopics(stage), question.title, question.url
+]);
+
+// 以答代考：AI 预审回答草稿，按知识点证据回写掌握度。
 router.post('/quiz/real/grade', async (req, res, next) => {
+  let lease;
   try {
     const session = req.session;
     requirePlan(session);
     const stage = getStage(session, req.body?.stageId);
     if (!stage) throw new AIError('阶段不存在');
-    const quiz = [...session.quizzes].reverse().find((q) => q.stageId === stage.id && q.status === 'active' && q.mode === 'real');
-    if (!quiz?.question) throw new AIError('请先选择一道真题再提交草稿');
-
-    const answer = String(req.body?.answer || '').trim();
+    const answer = String(req.body?.answer || '').trim().slice(0, 6000);
     if (answer.length < 30) throw new AIError('回答太短啦，写满 30 字再让看山预审');
-    quiz.answer = answer.slice(0, 6000);
+    const requestedId = req.body?.quizId;
+    const quiz = [...session.quizzes].reverse().find((q) => q.stageId === stage.id && q.mode === 'real' &&
+      (requestedId ? q.id === requestedId : q.status === 'active'));
+    if (!quiz?.question) throw new AIError('请先选择一道真题再提交草稿');
+    if (quiz.status === 'graded' && quiz.result && quiz.answer === answer) {
+      return res.json({ quiz });
+    }
+    if (quiz.status !== 'active') return res.status(409).json({ error: '这次测验已经结束，请重新开始' });
+    const lockKey = JSON.stringify([req.user.id, session.id, quiz.id]);
+    if (activeRealGradings.has(lockKey)) return res.status(409).json({ error: '这篇回答正在评审，请稍候' });
+    activeRealGradings.add(lockKey);
+    lease = lockKey;
 
-    // 社区基准：取该问题下的知乎回答摘要作评分参考（24h 缓存；取不到不影响评分，状态如实下发）
-    const community = await questionAnswers(quiz.question.url);
-    const out = await gradeRealAnswer(stage, quiz.question, quiz.answer, { community });
-    quiz.community = community;
-    quiz.result = {
+    const scope = realGradingScope(stage, quiz.question);
+    // 读取摘要与主评审并行。摘要只交给独立的反馈分支。
+    const { community, ...out } = await gradeRealAnswer(stage, quiz.question, answer, {
+      community: questionAnswers(quiz.question.url)
+    });
+    // 评审等待期间可能保存了笔记或改了计划，从数据库读最新状态再合并。
+    const row = getPlanRow(req.user.id, session.id);
+    const latest = row ? sessionFromRow(row) : null;
+    const currentStage = latest && getStage(latest, stage.id);
+    const currentQuiz = latest?.quizzes.find((q) => q.id === quiz.id && q.stageId === stage.id && q.mode === 'real');
+    if (!currentStage || currentQuiz?.status !== 'active' || !currentQuiz.question ||
+        realGradingScope(currentStage, currentQuiz.question) !== scope) {
+      return res.status(409).json({ error: '评审期间题目或阶段内容发生变更，请返回测验重新提交' });
+    }
+    currentQuiz.answer = answer;
+    currentQuiz.community = community;
+    currentQuiz.result = {
       ...out,
-      unmatched: out.topicScores.filter((t) => !matchTopic(stage, t.topic)).map((t) => t.topic)
+      unmatched: out.topicScores.filter((t) => !t.topicId).map((t) => t.topic)
     };
-    finalizeQuiz(session, stage, quiz);
-    save(req);
-    res.json({ quiz: sanitizeSession(session).quizzes.find((q) => q.id === quiz.id) });
+    finalizeQuiz(latest, currentStage, currentQuiz);
+    dbSavePlan(latest);
+    res.json({ quiz: currentQuiz });
   } catch (err) {
     next(err);
+  } finally {
+    if (lease) activeRealGradings.delete(lease);
   }
 });
 
@@ -1541,7 +1571,7 @@ function finalizeQuiz(session, stage, quiz) {
   quiz.status = 'graded';
   if (stage.status === 'pending' || stage.status === 'learning') stage.status = 'tested';
   // 以答代考带评审置信度 → 抗噪加权回写；其余测验模式的 result 没有 confidence，走固定权重
-  quiz.result.masteryUpdate = writeBackMastery(stage, quiz.result.topicScores, quiz.result.confidence);
+  quiz.result.masteryUpdate = writeBackMastery(stage, quiz.result.topicScores, quiz.result.confidence, quiz.result.gradeVersion);
 }
 
 /* ---------------- 动态调整 ---------------- */
@@ -2464,7 +2494,10 @@ router.get('/zhihu/oauth/authorize', (req, res) => {
   if (!isOAuthConfigured()) {
     return res.json({ status: 'not_configured', message: '知乎 OAuth 尚未配置回调地址（ZHIHU_OAUTH_REDIRECT_URI），暂不能发起授权' });
   }
-  const loginMode = !req.user;
+  // 游客同样走登录流：游客持有体验 token（req.user 存在），但横幅 / 登录页发起的知乎授权要建号或进入
+  // 正式账号并换发 token，不能走「我的」页的绑定流——那会把知乎身份绑到一次性游客账号上，登录后仍是游客。
+  // 注意 req.user 是数据库原始行，没有 guest 字段，游客判定只能用 isGuestUser（看 username 前缀）
+  const loginMode = !req.user || isGuestUser(req.user);
   // returnTo：授权成功后回到哪个页面（clarify=澄清层 / new-plan=向导 / onboarding=新手指导，默认 me）
   const RETURN_TO = { clarify: '#/clarify', 'new-plan': '#/new-plan', onboarding: '#/home' };
   const returnToRaw = String(req.query?.returnTo || 'me').trim();
@@ -2496,14 +2529,90 @@ router.get('/zhihu/oauth/status', (req, res) => {
 // 避免 token 出现在重定向 URL、浏览器历史与服务端日志里
 const loginCodes = new Map();
 const LOGIN_CODE_TTL_MS = 5 * 60 * 1000;
-function issueLoginCode(token, userId) {
+// pending 非空表示「该知乎身份还没有任何对应的账号」：由 login-exchange 结合浏览器里的游客凭证
+// 决定原地升级发起游客（保数据）还是全新建号（见登录流与 exchange 内注释）
+function issueLoginCode(token, userId, pending = null) {
   const loginCode = crypto.randomBytes(24).toString('base64url');
-  loginCodes.set(loginCode, { token, userId, exp: Date.now() + LOGIN_CODE_TTL_MS });
+  loginCodes.set(loginCode, { token, userId, pending, exp: Date.now() + LOGIN_CODE_TTL_MS });
   return loginCode;
 }
 
+// 知乎身份 → 用户名：取身份键的可安全展示部分并唯一化（全新建号与游客升级共用）
+function pickZhihuUsername(identity) {
+  const stem = identity.replace(/[^A-Za-z0-9]/g, '').slice(-8).toLowerCase() || 'user';
+  let username = `zh_${stem}`;
+  let n = 1;
+  while (findUserByUsername(username)) {
+    username = `zh_${stem}${n}`;
+    n += 1;
+  }
+  return username;
+}
+
+// 游客账号原地升级为正式账号：user id 不变 → 计划/笔记/测验/经验等数据全部原样保留；
+// 用户名换成 zh_ 前缀后 guest 标记随之消失（横幅、体验额度、限流桶全部切回正式账号规则）
+function upgradeGuestAccount(guestRow, profile) {
+  const username = pickZhihuUsername(profile.identity);
+  upgradeGuestToReal(guestRow.id, { username, nickname: profile.name || '知乎用户' });
+  console.log(`[oauth] 游客账号升级为正式账号：${guestRow.username} → ${username}（数据原样保留）`);
+  return findUserById(guestRow.id);
+}
+
+// 归一化知乎绑定：身份键与 uid 只保留在 keepUserId 一行上，清掉其它所有行的绑定。
+// 清理对象包括游客残留（旧缺陷把身份/uid 写进过游客账号），也包括旧绑定流缺陷散落到
+// 正式账号上的 uid——uid 列没有任何唯一约束，不清就会形成「同一知乎 id 对应多行 users」。
+// 必须先于 bindZhihuIdentity 调用：users.zhihu_identity 有部分唯一索引
+function unbindZhihuFromOthers(profile, keepUserId) {
+  const stale = new Map();
+  for (const row of dbListUsersByOpenId(profile.uid)) {
+    if (row.id !== keepUserId) stale.set(row.id, row);
+  }
+  const holder = findUserByIdentity(profile.identity);
+  if (holder && holder.id !== keepUserId) stale.set(holder.id, holder);
+  for (const row of stale.values()) {
+    const kind = isGuestUser(row) ? '游客账号' : '账号';
+    if (row.zhihu_identity) {
+      bindZhihuIdentity(row.id, null);
+      console.log(`[oauth] 解除${kind} ${row.username} 的知乎身份绑定（改归本次登录账号）`);
+    }
+    if (row.zhihu_open_id) {
+      dbSetUserOpenId(row.id, null);
+      console.log(`[oauth] 清除${kind} ${row.username} 的知乎 uid（改归本次登录账号）`);
+    }
+  }
+}
+
+// 登录流的指纹归纳：失败不阻塞登录（登录优先，指纹可后补/手工录入）；素材包同步留存供 Clarify 引用。
+// 回调（目标账号已确定）与 login-exchange（待定码现场定目标）两条路径共用
+async function loginFingerprint(accessToken, userId) {
+  let fp = null;
+  try {
+    const raw = await fetchUserFingerprintRaw(accessToken);
+    const out = await chatJSON({
+      system: personaSystem('知识指纹分析师', '把用户授权拉取的知乎数据归纳成结构化知识指纹。只输出 json。'),
+      user: fingerprintFromRawPrompt(raw),
+      temperature: 0.3,
+      timeoutMs: 120000
+    });
+    const normalized = normalizeFingerprint(out);
+    if (normalized.domains.length > 0) {
+      saveUserFingerprint(userId, 'oauth', normalized);
+      fp = { source: 'oauth', status: 'ok', ...normalized, updatedAt: now() };
+    }
+    try {
+      saveInterestMaterial(userId, extractInterestMaterial(raw));
+    } catch (matErr) {
+      console.warn('[oauth] 素材包留存失败（不影响登录）:', matErr?.message);
+    }
+  } catch (err) {
+    console.warn('[oauth] 登录流指纹归纳失败（不影响登录）:', err?.message);
+  }
+  return fp;
+}
+
 // OAuth 回调：授权码换 token 后按发起模式分支——
-//   登录流：/user 取稳定身份（hash_id/uid）→ 已绑定账号直接进入，未绑定自动建号 → 颁发应用 token（一次性码交付）
+//   登录流：/user 取稳定身份（hash_id/uid）→ 已有正式账号直接进入；某游客行持有则原地升级该游客（保数据）；
+//           无人持有则发待定码，由 login-exchange 结合浏览器游客凭证决定升级发起游客或全新建号
 //   绑定流：把知乎身份与指纹绑到当前登录账号（「我的」页发起）
 async function oauthCallbackHandler(req, res, next) {
   // format=json → API 调用保持 JSON（测试/程序化）；默认浏览器导航 → 302 回前端页并带结果标记
@@ -2560,56 +2669,37 @@ async function oauthCallbackHandler(req, res, next) {
     /* ---- 登录流：知乎身份 → 应用账号 ---- */
     if (mode === 'login') {
       const profile = await fetchOAuthUserProfile(tokenInfo.accessToken);
-      // 先按稳定身份键（hash_id/uid）找绑定账号；兜底按 uid 找回曾中断授权只写入 uid 的账号
+      // ① 已有正式账号持有该身份/uid → 直接进入（同一人再次登录）。
+      //    游客行一律不算数：guest_ 是一次性体验账号，不能因为绑过同一身份就被登进去
       let user = findUserByIdentity(profile.identity);
-      if (!user && profile.uid) user = findUserByOpenId(profile.uid);
-      if (!user) {
-        // 自动建号：用户名取知乎身份的可安全展示前缀（唯一化），昵称取知乎昵称
-        const stem = profile.identity.replace(/[^A-Za-z0-9]/g, '').slice(-8).toLowerCase() || 'user';
-        let username = `zh_${stem}`;
-        let n = 1;
-        while (findUserByUsername(username)) {
-          username = `zh_${stem}${n}`;
-          n += 1;
-        }
-        user = createUser({
-          username,
-          password: crypto.randomBytes(18).toString('base64url'),
-          nickname: profile.name || '知乎用户'
-        });
-        console.log(`[oauth] 知乎登录自动建号：${username}（identity 已绑定）`);
-        ensureSamplePlan(user.id); // 知乎登录新账号同样注入示例计划
-      }
-      bindZhihuIdentity(user.id, profile.identity);
-      if (profile.uid) dbSetUserOpenId(user.id, profile.uid);
-      if (profile.avatarUrl) dbSetUserAvatar(user.id, profile.avatarUrl); // 知乎头像随登录刷新
-      // 指纹归纳：失败不阻塞登录（登录优先，指纹可后补/手工录入）；素材包同步留存供 Clarify 引用
+      if (user && isGuestUser(user)) user = null;
+      if (!user && profile.uid) user = dbListUsersByOpenId(profile.uid).find((row) => !isGuestUser(row)) || null;
+      let pending = null;
       let fp = null;
-      try {
-        const raw = await fetchUserFingerprintRaw(tokenInfo.accessToken);
-        const out = await chatJSON({
-          system: personaSystem('知识指纹分析师', '把用户授权拉取的知乎数据归纳成结构化知识指纹。只输出 json。'),
-          user: fingerprintFromRawPrompt(raw),
-          temperature: 0.3,
-          timeoutMs: 120000
-        });
-        const normalized = normalizeFingerprint(out);
-        if (normalized.domains.length > 0) {
-          saveUserFingerprint(user.id, 'oauth', normalized);
-          fp = { source: 'oauth', status: 'ok', ...normalized, updatedAt: now() };
+      if (!user) {
+        // ② 某游客行持有身份/uid → 该行必属同一知乎人（身份只会写给授权者本人）：
+        //    原地升级该游客为正式账号，数据全部保留；旧缺陷产生的"身份绑在游客行"脏数据就此一并修复
+        const guestHolder =
+          findUserByIdentity(profile.identity) || dbListUsersByOpenId(profile.uid).find((row) => isGuestUser(row)) || null;
+        if (guestHolder) {
+          user = upgradeGuestAccount(guestHolder, profile);
+        } else {
+          // ③ 没有任何行持有该身份：目标待定。知乎回调是纯导航、看不到浏览器里的游客凭证，
+          //    而"升级发起游客还是全新建号"要靠那个凭证判断 → 交给 login-exchange 终审
+          pending = { profile, accessToken: tokenInfo.accessToken };
         }
-        try {
-          saveInterestMaterial(user.id, extractInterestMaterial(raw));
-        } catch (matErr) {
-          console.warn('[oauth] 素材包留存失败（不影响登录）:', matErr?.message);
-        }
-      } catch (err) {
-        console.warn('[oauth] 登录流指纹归纳失败（不影响登录）:', err?.message);
       }
-      const token = issueToken(user.id);
-      const loginCode = issueLoginCode(token, user.id);
+      if (user) {
+        unbindZhihuFromOthers(profile, user.id); // 必须先于下面两行：zhihu_identity 有唯一索引，uid 无约束
+        bindZhihuIdentity(user.id, profile.identity);
+        if (profile.uid) dbSetUserOpenId(user.id, profile.uid);
+        if (profile.avatarUrl) dbSetUserAvatar(user.id, profile.avatarUrl); // 知乎头像随登录刷新
+        fp = await loginFingerprint(tokenInfo.accessToken, user.id);
+      }
+      const token = user ? issueToken(user.id) : null;
+      const loginCode = issueLoginCode(token, user?.id || null, pending);
       if (wantsJson) {
-        return res.json({ status: 'ok', mode: 'login', stateVerified, loginCode, fingerprint: fp });
+        return res.json({ status: 'ok', mode: 'login', stateVerified, loginCode, fingerprint: fp, pending: Boolean(pending) });
       }
       return res.redirect(`/#/auth?zlogin=${loginCode}`);
     }
@@ -2617,16 +2707,18 @@ async function oauthCallbackHandler(req, res, next) {
     /* ---- 绑定流：绑到当前登录账号（原「我的」页授权）---- */
     req.user = findUserById(userId);
     if (!req.user) throw new AIError('授权发起者不存在');
-    // 顺带绑定知乎身份（已绑到其他账号时不抢绑，只记录日志）
+    // 顺带绑定知乎身份。身份已被其他账号持有时整单放弃（不抢绑、也绝不写 uid）：
+    // 旧代码只拦身份、uid 却无条件落库，是「同一知乎 id 对应多行 users」的来源之一
     const profile = await fetchOAuthUserProfile(tokenInfo.accessToken).catch(() => null);
     if (profile) {
-      if (profile.uid) dbSetUserOpenId(req.user.id, profile.uid);
       if (profile.avatarUrl) dbSetUserAvatar(req.user.id, profile.avatarUrl); // 知乎头像随授权刷新
       const owner = findUserByIdentity(profile.identity);
-      if (!owner) {
+      if (owner && owner.id !== req.user.id) {
+        console.warn(`[oauth] 知乎身份已绑定其他账号（${owner.username}），本次不抢绑、不写 uid`);
+      } else {
+        unbindZhihuFromOthers(profile, req.user.id); // 清掉其它行的绑定（含正式账号散落的 uid 残留）后绑定
         bindZhihuIdentity(req.user.id, profile.identity);
-      } else if (owner.id !== req.user.id) {
-        console.warn(`[oauth] 知乎身份已绑定其他账号（${owner.username}），本次不抢绑`);
+        if (profile.uid) dbSetUserOpenId(req.user.id, profile.uid);
       }
     }
     const raw = await fetchUserFingerprintRaw(tokenInfo.accessToken);
@@ -2667,18 +2759,51 @@ async function oauthCallbackHandler(req, res, next) {
 router.get('/zhihu/oauth/callback', oauthCallbackHandler);
 router.get('/auth/callback', oauthCallbackHandler);
 
-// 登录流收尾：SPA 用一次性码换应用 token（公开路由；码 5 分钟/单次有效，token 不进 URL 与日志）
-router.post('/zhihu/oauth/login-exchange', (req, res) => {
-  const loginCode = String(req.body?.code || '');
-  const entry = loginCodes.get(loginCode);
-  if (!entry || entry.exp < Date.now()) {
+// 登录流收尾：SPA 用一次性码换应用 token（公开路由；码 5 分钟/单次有效，token 不进 URL 与日志）。
+// 待定码（回调时没有任何账号持有该知乎身份）在这里终审：回调看不到浏览器凭证、本路由看得到——
+// 浏览器还带着游客 token → 该游客原地升级为正式账号（数据全保留）；否则全新建号
+router.post('/zhihu/oauth/login-exchange', async (req, res, next) => {
+  try {
+    const loginCode = String(req.body?.code || '');
+    const entry = loginCodes.get(loginCode);
+    if (!entry || entry.exp < Date.now()) {
+      loginCodes.delete(loginCode);
+      throw new AIError('登录码无效或已过期，请重新使用知乎登录');
+    }
     loginCodes.delete(loginCode);
-    throw new AIError('登录码无效或已过期，请重新使用知乎登录');
+    if (entry.userId) {
+      const user = findUserById(entry.userId);
+      if (!user) throw new AIError('账号不存在，请重新登录');
+      return res.json({ token: entry.token, user: publicUser(user) });
+    }
+    const { profile, accessToken } = entry.pending || {};
+    if (!profile) throw new AIError('登录码状态异常，请重新使用知乎登录');
+    // 只认游客凭证：正式账号 token 不触发升级（正式用户的身份关联请走「我的」页绑定流）
+    const bearer = resolveToken(extractToken(req));
+    const guest = bearer && isGuestUser(bearer) ? findUserById(bearer.id) : null;
+    let user;
+    if (guest) {
+      user = upgradeGuestAccount(guest, profile);
+    } else {
+      const username = pickZhihuUsername(profile.identity);
+      user = createUser({
+        username,
+        password: crypto.randomBytes(18).toString('base64url'),
+        nickname: profile.name || '知乎用户'
+      });
+      console.log(`[oauth] 知乎登录自动建号：${username}（identity 已绑定）`);
+      ensureSamplePlan(user.id); // 知乎登录新账号同样注入示例计划
+    }
+    unbindZhihuFromOthers(profile, user.id); // 必须先于下面两行：zhihu_identity 有唯一索引，uid 无约束
+    bindZhihuIdentity(user.id, profile.identity);
+    if (profile.uid) dbSetUserOpenId(user.id, profile.uid);
+    if (profile.avatarUrl) dbSetUserAvatar(user.id, profile.avatarUrl);
+    const fingerprint = await loginFingerprint(accessToken, user.id);
+    const token = issueToken(user.id);
+    res.json({ token, user: publicUser(user), ...(fingerprint ? { fingerprint } : {}) });
+  } catch (err) {
+    next(err);
   }
-  loginCodes.delete(loginCode);
-  const user = findUserById(entry.userId);
-  if (!user) throw new AIError('账号不存在，请重新登录');
-  res.json({ token: entry.token, user: publicUser(user) });
 });
 
 // 断开 OAuth 授权：未配置时返回 not_configured；已配置时清空 oauth 指纹与绑定（manual 轨不受影响）
