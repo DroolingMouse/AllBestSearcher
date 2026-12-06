@@ -21,12 +21,11 @@
 需要 Node.js **22.5 或更高版本**与 npm。服务端使用内置 `node:sqlite`。推荐从本版源码根目录运行以下命令。
 
 ```powershell
-npm ci --omit=optional
-Copy-Item .env.example .env
+npm i
+复制 example.env 为 .env，并填入相应的key
 npm start
 ```
-
-macOS 或 Linux 用 `cp .env.example .env` 复制模板。较早的仓库版本可能把模板命名为 `example.env`。默认打开 [localhost:5065](http://localhost:5065)。本地可以先用游客入口验收示例和笔记编辑；生成、预审及知乎在线能力需要相应凭据。
+默认打开 [localhost:5065](http://localhost:5065)。本地可以先用游客入口验收示例和笔记编辑；生成、预审及知乎在线能力需要相应凭据。
 
 | 配置项 | 用途 |
 |---|---|
