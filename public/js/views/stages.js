@@ -28,15 +28,17 @@ export function renderStages(session, navigate, refresh) {
             <span class="chip chip-blue">${stages.length} 个阶段</span>
             <span class="chip chip-gray">约 ${weeks} 周</span>
             ${plan.adjustCount ? `<span class="chip chip-amber">已动态调整 ${plan.adjustCount} 次</span>` : ''}
-            <a class="btn btn-primary" href="#/plan/edit" id="btn-plan-edit">✏️ 编辑计划</a>
+            <a class="btn btn-outline btn-sm" href="#/plan/edit" id="btn-plan-edit">✏️ 编辑计划</a>
             <a class="btn btn-outline btn-sm" href="#/plan">🗺️ 查看路径总览</a>
           </span>
         </h1>
-        <p class="page-sub">在这里查看与整理每个阶段。想按自己的想法调整知识点或阶段（改名、改学时、增删、排序、移动），点「✏️ 编辑计划」进入可视化编辑；也可以直接跟看山说想怎么改。卡片里还能勾选 TodoList、快捷增删知识点、调整周期，或让 AI 基于测验与缺口动态调整。</p>
+        <p class="page-sub">按阶段查看任务、知识点和掌握度。已完成测验的阶段可以复盘。</p>
       </div>
 
+      <div id="stage-cards" class="stack"></div>
+
       <div class="card">
-        <h3>⚙️ 规划调整（AI 动态调整 + 自主管理）</h3>
+        <h3>⚙️ 调整学习路径</h3>
         <div class="info-list">
           ${
             graded.length
@@ -62,14 +64,13 @@ export function renderStages(session, navigate, refresh) {
           ${plan.lastAdjust ? `<div class="info-row"><span class="info-label">上次调整</span><span>（${fmtDate(plan.lastAdjust.at)}）${esc(plan.lastAdjust.summary)}</span></div>` : ''}
         </div>
         <div class="toolbar">
-          <button class="btn btn-primary btn-lg" id="btn-adjust" ${graded.length || gapPlans.length ? '' : 'disabled'}>🐾 看山开始调整（实时展示思路）</button>
+          <button class="btn btn-primary btn-lg" id="btn-adjust" ${graded.length || gapPlans.length ? '' : 'disabled'}>🐾 生成调整建议</button>
           <button class="btn" id="btn-tutor-edit" title="打开答疑坊，直接告诉看山你想怎么改计划">💬 跟看山说想怎么改</button>
           <span style="color:var(--ink-3);font-size:12px;">看山会先和你商量好改法，再给出方案，你确认后才生效</span>
         </div>
         <div id="adjust-stream-slot"></div>
       </div>
 
-      <div id="stage-cards" class="stack"></div>
     </div>`);
 
   renderStageCards();
@@ -79,6 +80,7 @@ export function renderStages(session, navigate, refresh) {
     host.innerHTML = '';
     stages.forEach((stage, i) => {
       const quizDone = ['tested', 'reviewed'].includes(stage.status);
+      const nextAction = quizDone ? 'review' : 'learn';
       const card = el(`
         <div class="stage-card">
           <div class="stage-head">
@@ -93,10 +95,10 @@ export function renderStages(session, navigate, refresh) {
                 <span class="wk-n">${stage.weeks} 周</span>
                 <button class="wk-btn" data-d="1">＋</button>
               </div>
-              <a class="btn btn-primary btn-sm" href="#/plan/edit/${stage.id}" title="在编辑器里调整这个阶段的知识点">✏️ 编辑本阶段</a>
-              <a class="btn btn-ghost btn-sm" href="#/learn/${stage.id}">📖 进入学习</a>
+              <a class="btn ${nextAction === 'learn' ? 'btn-primary' : 'btn-outline'} btn-sm" href="#/learn/${stage.id}">📖 进入学习</a>
               <a class="btn btn-outline btn-sm" href="#/quiz/${stage.id}">✏️ ${quizDone ? '再测一次' : '阶段测验'}</a>
-              <a class="btn btn-outline btn-sm ${stage.status === 'tested' || stage.status === 'reviewed' ? '' : 'is-disabled'}" href="#/review/${stage.id}">🔁 去复盘</a>
+              <a class="btn ${nextAction === 'review' ? 'btn-primary' : 'btn-outline is-disabled'} btn-sm" href="#/review/${stage.id}">🔁 去复盘</a>
+              <a class="btn btn-ghost btn-sm" href="#/plan/edit/${stage.id}" title="在编辑器里调整这个阶段的知识点">✏️ 编辑本阶段</a>
             </div>
           </div>
           ${stage.goal ? `<div class="stage-goal">🎯 ${esc(stage.goal)}</div>` : ''}

@@ -1,0 +1,223 @@
+/* Shared surfaces for the learning journey. Interactive behavior lives in the views. */
+:root {
+  --bg: #f2f5f1;
+  --card: #fff;
+  --soft-bg: #eff5f2;
+  --input-bg: #f8faf8;
+  --bubble-bg: #edf4f0;
+  --tabs-bg: #e8eeeb;
+  --line: #d3ded8;
+  --ink: #142925;
+  --ink-2: #405650;
+  --ink-3: #526962;
+  --primary: #155b63;
+  --primary-soft: #deeff0;
+  --control-line: #77948b;
+  --trail-accent: #286849;
+  --trail-wash: #e2efe4;
+  --trail-title: #173f36;
+  --radius-lg: 20px;
+  --shadow: 0 2px 6px rgb(20 41 37 / .05);
+}
+
+html.dark {
+  --bg: #101c1c;
+  --card: #192827;
+  --soft-bg: #202f2d;
+  --input-bg: #142221;
+  --bubble-bg: #253632;
+  --tabs-bg: #223431;
+  --line: #374c46;
+  --ink: #eef6f0;
+  --ink-2: #bed0c6;
+  --ink-3: #abc1b7;
+  --primary: #8dd7df;
+  --primary-soft: #233f42;
+  --control-line: #7b9b8f;
+  --trail-accent: #a3dbb6;
+  --trail-wash: #233b33;
+  --trail-title: #c9ecda;
+  --shadow: none;
+}
+
+.main { padding-top: 22px; }
+.page-head {
+  margin-bottom: 24px;
+  padding-block: 5px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.page-head h1 { color: var(--trail-title); letter-spacing: -.025em; }
+.page-head .page-sub { margin-top: 8px; max-width: 65ch; }
+.page-head .page-actions { align-items: center; flex-wrap: wrap; }
+.card, .dash-card, .stage-card {
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.card :is(h2, h3), .dash-card h3 { color: var(--trail-title); }
+.card > :is(h2, h3) + .page-sub { margin-bottom: 12px; }
+.btn { border-radius: 10px; font-weight: 650; }
+.btn-outline { border-color: var(--control-line); }
+.btn-ghost { color: var(--ink-2); background: var(--soft-bg); }
+.btn-primary { border-color: transparent; }
+.chip { border-radius: 6px; }
+.chip-blue { color: var(--primary); background: var(--primary-soft); }
+.stats-row .stat-card { border-radius: 12px; background: var(--soft-bg); box-shadow: none; }
+.stat-card .num { color: var(--trail-accent); font-variant-numeric: tabular-nums; }
+.stats-row .label, .note-hint, .me-about-tx { font-size: .875rem; }
+.toolbar, .page-actions, .quiz-actions { row-gap: 8px; }
+.modal { border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.modal-head { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.modal-foot { flex-wrap: wrap; }
+.modal-close { min-width: 44px; min-height: 44px; }
+.exp-source-row { flex-wrap: wrap; }
+.pdf-preview-label { display: block; margin: 0 0 8px; font-weight: 650; }
+.tabbar-item.active { color: var(--primary); background: var(--primary-soft); border-radius: 10px; }
+.tabbar-item { margin: 0 3px; }
+.sidebar .logo { border-bottom: 1px solid var(--line); }
+.logo-name { letter-spacing: .04em; }
+.sidebar .nav-item.active { border-inline-start: 3px solid var(--primary); }
+.tutor-fab, .qfw-fab { border-radius: 10px; }
+.guest-banner { background: var(--trail-wash); }
+.compact-brand { display: none; }
+
+/* Entry, account and plan selection */
+#app:has(.main[data-view="auth"]) .sidebar { display: none; }
+.main[data-view="auth"] .auth-wrap { padding: 0; }
+.auth-wrap .hero-kanshan {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-direction: row; gap: 12px; text-align: start;
+  background: var(--trail-wash); padding: 20px; border-radius: var(--radius-lg);
+}
+.auth-wrap .hero h1 .hl { color: var(--trail-title); }
+.auth-wrap .hero p { max-width: 28ch; margin-top: 10px; }
+.auth-card { margin: 0; }
+.auth-card h2 { margin-bottom: 16px; }
+.auth-card .btn-zhihu { background: #0055cc; }
+.auth-card .zhihu-login-sub { margin: 8px 0 0; text-align: start; font-size: .875rem; }
+.auth-card #guest-alt { border: 0; padding-top: 0; }
+.auth-card #btn-guest { background: var(--primary-soft); color: var(--primary); }
+.auth-card .auth-alt > summary, .auth-help > summary {
+  text-align: start; font-size: .875rem; color: var(--ink-2); cursor: pointer;
+}
+.auth-help { margin-top: 8px; color: var(--ink-2); font-size: .875rem; }
+.auth-help p { margin-top: 8px; }
+.auth-wrap { display: grid; gap: 16px; }
+.home-layout .plan-active { background: var(--trail-wash); border-color: var(--control-line); }
+.home-layout .plan-item .t { font-size: 1.125rem; line-height: 1.4; }
+.home-layout .plan-item .d { margin-top: 8px; }
+.home-layout #plan-list .plan-item .t { font-size: 1rem; }
+.home-create .home-entries { row-gap: 12px; }
+.home-create .home-alternatives { gap: 8px; }
+.hub-page .hub-grid { margin-top: 12px; grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr)); }
+.hub-item { align-items: start; text-align: start; background: var(--soft-bg); padding: 12px; }
+.hub-item .h-tx { color: var(--ink); font-size: .875rem; }
+.hub-item .h-ico { font-size: 1.375rem; }
+.hub-item.is-disabled { background: transparent; border-style: dashed; }
+.hub-item.is-disabled *, .option-row.is-disabled * { opacity: 1; }
+.me-profile { background: var(--trail-wash); }
+.me-entries { display: flex; flex-wrap: wrap; gap: 8px; }
+.me-fp-empty, .me-stamp, .me-stat { border-radius: 10px; }
+
+/* Clarify, diagnose and build */
+.wizard-card { border-color: var(--control-line); }
+.wizard-progress .seg { background: var(--tabs-bg); }
+.wizard-progress .seg > i { background: var(--trail-accent); }
+.wizard-kanshan .say { font-size: .875rem; background: var(--trail-wash); }
+.wizard-steps-label { column-gap: 8px; font-weight: 600; }
+.wiz-textarea, .chat-input textarea { border-radius: 10px; }
+.wizard-foot { border-top: 1px solid var(--line); padding-top: 16px; }
+.clarify-progress { display: flex; justify-content: space-between; gap: 8px; color: var(--ink-2); font-size: .8125rem; margin-top: 8px; flex-wrap: wrap; }
+.clarify-side-head { border-bottom: 1px solid var(--line); color: var(--trail-title); }
+.main[data-view="diagnosis"] > div { max-width: 880px; margin-inline: auto; }
+.chat-list { gap: 14px; min-height: 0; }
+.chat-box { min-width: 0; }
+.msg { max-width: min(90%, 65ch); }
+.msg .bubble { border-radius: 14px; }
+.chat-box .chat-input, .tutor-panel .chat-input { padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* Plan workspaces, notes and assessment */
+.stage-card { margin-bottom: 12px; }
+.stage-head { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.stage-head .idx, .pe-no { background: var(--trail-wash); color: var(--trail-accent); }
+.stage-actions { margin-left: 0; }
+.pe-page { margin-bottom: 0; }
+.pe-stage-list, .pe-topic-list { min-width: 0; }
+.pe-layout > .card { min-width: 0; }
+.pe-stage.sel { box-shadow: inset 3px 0 0 var(--primary); }
+.pe-savebar { border-radius: 12px; }
+.main[data-view="learn"] .note-meta-bar { padding-top: 12px; border-top: 1px solid var(--line); }
+.main[data-view="learn"] .note-editor { border-color: var(--control-line); }
+.option-list { gap: 12px; }
+.option-row { background: var(--card); border-radius: 12px; }
+.option-row.selected { background: var(--primary-soft); box-shadow: inset 3px 0 0 var(--primary); }
+.option-row.is-disabled { opacity: 1; border-style: dashed; }
+.option-row.is-disabled .option-title { color: var(--ink-2); }
+.option-fields { color: var(--ink-2); }
+.rr-head { padding: 16px; background: var(--trail-wash); border-radius: 12px; }
+.rr-score .score-num { color: var(--trail-accent); }
+.rr-actions { padding-top: 12px; border-top: 1px solid var(--line); }
+.rr-dimensions { display: grid; gap: 8px; margin: 8px 0 16px; }
+.rr-dimensions > div { padding: 10px 12px; border-radius: 10px; background: var(--soft-bg); }
+.rr-dimensions dt { font-weight: 650; }
+.rr-dimensions dd { margin: 4px 0 0; color: var(--ink-2); font-size: .875rem; }
+.rr-evidence { color: var(--ink-2); font-size: .8125rem; overflow-wrap: anywhere; }
+.qtype-grid { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
+.main[data-view="review"] .exp-item, .main[data-view="experiences"] .exp-item { border-radius: 10px; }
+.main[data-view="review"] .replay-box { margin-block: 12px; }
+.main[data-view="experiences"] .exp-col-title.green { color: var(--trail-accent); }
+.main[data-view="experiences"] .exp-col-title.red { color: var(--ink); }
+.chart-data { background: var(--soft-bg); }
+
+/* Journey assets and overlays */
+.main[data-view="map"] #map-canvas { border-radius: 14px; }
+.main[data-view="map"] .map-caption { font-size: .875rem; }
+.main[data-view="map"] .season-chip { margin: 0; }
+.main[data-view="album"] .polaroid { border-radius: 12px; transform: none; }
+.main[data-view="album"] .polaroid:hover { transform: translateY(-2px); }
+.main[data-view="album"] .polaroid::before { content: none; }
+.main[data-view="album"] .polaroid-caption { padding-inline: 6px; }
+.main[data-view="album"] .polaroid-sub { display: block; }
+.travel-card, .travel-day { background: var(--trail-wash); }
+.travel-day-no { background: var(--primary); color: var(--on-primary); border-radius: 6px; }
+.ob-modal .ob-stage { background: var(--trail-wash); }
+.tutor-panel .tutor-head { background: var(--trail-wash); }
+
+@media (width < 768px) {
+  .main { padding-top: 14px; }
+  .page-head { margin-bottom: 16px; padding-bottom: 12px; }
+  .page-head h1 { align-items: start; }
+  .auth-wrap .hero-kanshan { padding: 16px; }
+  .main[data-view="diagnosis"] .chat-box, .main[data-view="quiz"] .chat-box {
+    height: clamp(280px, 58dvh, 500px); min-height: 0;
+  }
+  .pe-page { height: auto; min-height: 0; }
+  .pe-layout > .card { overflow-y: visible; }
+  .rr-head { padding: 12px; }
+  .hub-grid { gap: 8px; }
+}
+
+@media (width < 1200px) {
+  .compact-brand {
+    display: inline-flex; align-items: center; min-width: 0; gap: 4px;
+    color: var(--trail-title); font-size: .875rem; font-weight: 750;
+  }
+  .compact-brand .kanshan { border-radius: 7px; }
+}
+
+@media (width >= 900px) {
+  .main[data-view="auth"] .auth-wrap {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    align-items: stretch; max-width: 960px; gap: 24px; margin-top: clamp(12px, 8vh, 72px);
+  }
+  .auth-wrap .hero-kanshan { flex-direction: column; align-items: start; padding: 36px; }
+  .auth-wrap .hero h1 { font-size: 2.5rem; }
+  .auth-wrap .hero-mascot { align-self: center; width: 144px; height: 144px; }
+  .auth-wrap .auth-card { padding: 28px; }
+}
+
+@media (width >= 1200px) {
+  .home-layout { grid-template-columns: minmax(0, 7fr) minmax(296px, 5fr); }
+  .home-create .home-alternatives { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .main[data-view="quiz"] > div, .main[data-view="review"] > div { max-width: 1040px; margin-inline: auto; }
+}

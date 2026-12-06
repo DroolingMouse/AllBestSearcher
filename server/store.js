@@ -86,10 +86,16 @@ function open() {
   }
   try {
     db.exec('ALTER TABLE users ADD COLUMN zhihu_identity TEXT DEFAULT NULL;');
-    // 知乎身份键（hash_id/uid 字符串）→ 应用账号：一个知乎身份只绑一个账号
-    db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_zhihu_identity ON users(zhihu_identity) WHERE zhihu_identity IS NOT NULL;');
   } catch {
-    /* 列或索引已存在 */
+    /* 列已存在 */
+  }
+  try {
+    // 知乎身份键（hash_id/uid 字符串）→ 应用账号：一个知乎身份只绑一个账号（数据库层兜底）
+    db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_zhihu_identity ON users(zhihu_identity) WHERE zhihu_identity IS NOT NULL;');
+  } catch (err) {
+    // 建不出来多半是历史数据里已有重复身份（如旧缺陷把同一身份写进了多个账号）：
+    // 不能静默吞掉，否则重复身份会一直存在且没有数据库层兜底
+    console.warn('[store] zhihu_identity 唯一索引创建失败（疑似历史重复数据，请排查 users 表）:', err?.message);
   }
   try {
     db.exec('ALTER TABLE users ADD COLUMN avatar_url TEXT DEFAULT NULL;');
@@ -342,6 +348,19 @@ export function findUserByIdentity(identity) {
 export function findUserByOpenId(openId) {
   if (!openId) return null;
   return open().prepare('SELECT * FROM users WHERE zhihu_open_id = ?').get(String(openId)) || null;
+}
+
+// 绑定了同一 uid 的全部账号。uid 上没有唯一约束：游客账号可能残留同一 uid，登录流要从中挑出正式账号
+export function listUsersByOpenId(openId) {
+  if (!openId) return [];
+  return open().prepare('SELECT * FROM users WHERE zhihu_open_id = ?').all(String(openId));
+}
+
+// 游客账号原地升级为正式账号：只改用户名与昵称，user id 不变 → 计划/笔记/测验/经验等数据全部原样保留
+export function upgradeGuestToReal(userId, { username, nickname }) {
+  open()
+    .prepare('UPDATE users SET username = ?, nickname = ? WHERE id = ?')
+    .run(username, String(nickname || '').slice(0, 20), userId);
 }
 
 /* ---------------- 相册（地图打卡照片，旅程记忆跨计划保留） ---------------- */

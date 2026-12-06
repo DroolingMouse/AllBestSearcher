@@ -35,24 +35,44 @@ export function renderMe(user, session, navigate) {
         <h1>👤 我的
           <span class="page-actions"><button class="btn btn-outline btn-sm" id="btn-onboarding" type="button">📖 新手指南</button></span>
         </h1>
-        <p class="page-sub">账号、学习档案，以及让看山更懂你的设置。</p>
+        <p class="page-sub">学习护照、兴趣画像与账号偏好。</p>
       </div>
 
-      <div class="cols me-cols">
+      <div class="me-cols">
+          <div class="card me-profile">
+            <div class="me-avatar-row">
+              <div class="avatar-big me-avatar">${avatarInner(user)}</div>
+              <div class="me-id">
+                <h2>${esc(user?.nickname || user?.username || '')}</h2>
+                <p>@${esc(user?.username || '')} · ${esc((user?.createdAt || '').slice(0, 10))} 加入${user?.avatarUrl ? ' · 头像来自知乎' : ''}</p>
+              </div>
+            </div>
+            ${
+              plan
+                ? `<a class="me-plan" href="#/stages"><span>当前计划 <b>${esc(plan.title)}</b></span><span class="me-arrow">→</span></a>
+              <div class="me-stats">
+                <a class="me-stat" href="#/stages"><b>${stages.length}</b><span>阶段</span></a>
+                <a class="me-stat" href="#/stages"><b>${statTopics}</b><span>知识点</span></a>
+                <a class="me-stat" href="#/dashboard"><b>${statReviewed}</b><span>已复盘</span></a>
+                <a class="me-stat" href="#/stages"><b>${statWeeks}</b><span>周</span></a>
+              </div>`
+                : '<p class="pe-hint" style="margin-top:10px;">还没有进行中的学习计划，<a href="#/new-plan">去建一个 →</a></p>'
+            }
+          </div>
         <!-- 主栏：能做的事 -->
         <div class="stack cols-main">
           <div class="card">
             <h3>🧭 让看山更懂你 <span class="chip chip-blue">知识指纹 · 全程可选</span></h3>
-            <p class="pe-hint" style="margin:4px 0 10px;">知识指纹是你的兴趣画像，看山用它来定制诊断开场和学习地图。不填也不影响任何功能。</p>
+            <p class="pe-hint" style="margin:4px 0 10px;">兴趣画像用于推荐学习方向和定制学习地图，可随时补充。</p>
             <div id="fp-slot" class="pe-hint">正在读取知识指纹…</div>
           </div>
 
           <div class="card">
             <h3>⚙️ 偏好与入口</h3>
-            <div class="me-row" id="row-theme" role="button">
-              <span>🌙 深色模式 <span class="pe-hint">左上角 ☀️ 也能切换</span></span>
-              <span class="me-switch ${dark ? 'on' : ''}" id="theme-switch"><i></i></span>
-            </div>
+            <button class="me-row" id="row-theme" type="button" role="switch" aria-checked="${dark}">
+              <span>🌙 深色模式</span>
+              <span class="me-switch ${dark ? 'on' : ''}" id="theme-switch" aria-hidden="true"><i></i></span>
+            </button>
             <div class="me-entries">
               <a class="me-chip" href="#/experiences">🗄️ 经验库${session?.experiences?.length ? ` <b>${session.experiences.length}</b>` : ''}</a>
               <a class="me-chip" href="#/home">🗂️ 我的计划</a>
@@ -74,27 +94,6 @@ export function renderMe(user, session, navigate) {
 
         <!-- 侧栏：身份与成就 -->
         <aside class="stack cols-side me-side">
-          <div class="card me-profile">
-            <div class="me-avatar-row">
-              <div class="avatar-big me-avatar">${avatarInner(user)}</div>
-              <div class="me-id">
-                <h2>${esc(user?.nickname || user?.username || '')}</h2>
-                <p>@${esc(user?.username || '')} · ${esc((user?.createdAt || '').slice(0, 10))} 加入${user?.avatarUrl ? ' · 头像来自知乎' : ''}</p>
-              </div>
-            </div>
-            ${
-              plan
-                ? `<a class="me-plan" href="#/stages"><span>当前计划 <b>${esc(plan.title)}</b></span><span class="me-arrow">→</span></a>
-              <div class="me-stats">
-                <a class="me-stat" href="#/stages"><b>${stages.length}</b><span>阶段</span></a>
-                <a class="me-stat" href="#/stages"><b>${statTopics}</b><span>知识点</span></a>
-                <a class="me-stat" href="#/dashboard"><b>${statReviewed}</b><span>已复盘</span></a>
-                <a class="me-stat" href="#/stages"><b>${statWeeks}</b><span>周</span></a>
-              </div>`
-                : '<p class="pe-hint" style="margin-top:10px;">还没有进行中的学习计划，<a href="#/new-plan">去建一个 →</a></p>'
-            }
-          </div>
-
           <div class="card">
             <h3>🛂 我的学习护照 <span class="chip chip-blue">行程即学习</span></h3>
             <div id="passport-slot" class="pe-hint">正在盖章…</div>
@@ -120,7 +119,9 @@ export function renderMe(user, session, navigate) {
   // 主题切换只更新开关态（本页无图表，不需要整页重渲染/重发请求）
   page.querySelector('#row-theme').addEventListener('click', () => {
     toggleTheme();
-    page.querySelector('#theme-switch').classList.toggle('on', getTheme() === 'dark');
+    const enabled = getTheme() === 'dark';
+    page.querySelector('#row-theme').setAttribute('aria-checked', String(enabled));
+    page.querySelector('#theme-switch').classList.toggle('on', enabled);
   });
 
   // 知乎开放平台搜索额度（压成一行；查询本身不消耗额度，完整部署说明只进 title）
@@ -239,22 +240,22 @@ export function renderMe(user, session, navigate) {
       formSlot.innerHTML = `
         <div class="me-fp-form">
           <div class="field">
-            <label>感兴趣的领域（逗号分隔，如：不定积分, 康德的哲学, 精酿啤酒）</label>
+            <label for="fp-domains">感兴趣的领域（逗号分隔，如：不定积分, 康德的哲学, 精酿啤酒）</label>
             <input id="fp-domains" style="width:100%;" placeholder="至少填一个领域，或粘贴下面的收藏标题" />
           </div>
           <div class="field">
-            <label>这些领域你大概什么水平？（一句话）</label>
+            <label for="fp-level">这些领域你大概什么水平？（一句话）</label>
             <input id="fp-level" style="width:100%;" placeholder="如：会算导数但很久没碰了 / 完全没接触过" />
           </div>
           <div class="field">
-            <label>学习风格偏好</label>
+            <label for="fp-style">学习风格偏好</label>
             <select id="fp-style" style="width:100%;">
               <option value="">说不清，让 AI 判断</option>
               ${styles.map((s) => `<option value="${s}">${s}</option>`).join('')}
             </select>
           </div>
           <div class="field">
-            <label>粘贴几条你的知乎收藏/感兴趣内容标题（每行一条，可选）</label>
+            <label for="fp-titles">粘贴几条你的知乎收藏/感兴趣内容标题（每行一条，可选）</label>
             <textarea id="fp-titles" style="width:100%;min-height:64px;" placeholder="标题会交给 AI 归纳兴趣领域，不会保存原文"></textarea>
           </div>
           <div><button class="btn btn-primary btn-sm" id="btn-fp-save">归纳并保存画像</button></div>

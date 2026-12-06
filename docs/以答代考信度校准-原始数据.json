@@ -1,0 +1,2572 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-06T08:49:52.042Z",
+    "model": "deepseek-chat",
+    "base": "复用线上管线：chatJSON + personaSystem（知乎回答预审官）+ realQuizGradePrompt；不传 community（按通用标准评审）",
+    "temperatures": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6
+    ],
+    "drafts": 30,
+    "runsExpected": 150,
+    "passThreshold": 60,
+    "ciNote": "95% CI 用 t(0.975, df=k-1)；σ 为样本标准差（n-1）；CV = σ / max(mean, 1)，与线上 gradeRealAnswer 口径一致"
+  },
+  "drafts": [
+    {
+      "id": "d01h",
+      "group": "d01",
+      "domain": "pandas 数据清洗",
+      "tier": "高",
+      "question": "如何用 pandas 批量处理 Excel 里的缺失值和重复值？",
+      "wordCount": 429,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3136
+        },
+        {
+          "temperature": 0.3,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3707
+        },
+        {
+          "temperature": 0.4,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3112
+        },
+        {
+          "temperature": 0.5,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3742
+        },
+        {
+          "temperature": 0.6,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3308
+        }
+      ]
+    },
+    {
+      "id": "d01m",
+      "group": "d01",
+      "domain": "pandas 数据清洗",
+      "tier": "中",
+      "question": "如何用 pandas 批量处理 Excel 里的缺失值和重复值？",
+      "wordCount": 149,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3305
+        },
+        {
+          "temperature": 0.3,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3405
+        },
+        {
+          "temperature": 0.4,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2917
+        },
+        {
+          "temperature": 0.5,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3201
+        },
+        {
+          "temperature": 0.6,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2453
+        }
+      ]
+    },
+    {
+      "id": "d01l",
+      "group": "d01",
+      "domain": "pandas 数据清洗",
+      "tier": "低",
+      "question": "如何用 pandas 批量处理 Excel 里的缺失值和重复值？",
+      "wordCount": 63,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 22,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2719
+        },
+        {
+          "temperature": 0.3,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2818
+        },
+        {
+          "temperature": 0.4,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2749
+        },
+        {
+          "temperature": 0.5,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2535
+        },
+        {
+          "temperature": 0.6,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2394
+        }
+      ]
+    },
+    {
+      "id": "d02h",
+      "group": "d02",
+      "domain": "Python 基础",
+      "tier": "高",
+      "question": "Python 的列表和元组有什么区别？什么时候该用哪个？",
+      "wordCount": 317,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2912
+        },
+        {
+          "temperature": 0.3,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2699
+        },
+        {
+          "temperature": 0.4,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2615
+        },
+        {
+          "temperature": 0.5,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3102
+        },
+        {
+          "temperature": 0.6,
+          "score": 84,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2807
+        }
+      ]
+    },
+    {
+      "id": "d02m",
+      "group": "d02",
+      "domain": "Python 基础",
+      "tier": "中",
+      "question": "Python 的列表和元组有什么区别？什么时候该用哪个？",
+      "wordCount": 96,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 72,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3091
+        },
+        {
+          "temperature": 0.3,
+          "score": 72,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2763
+        },
+        {
+          "temperature": 0.4,
+          "score": 68,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2308
+        },
+        {
+          "temperature": 0.5,
+          "score": 68,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2641
+        },
+        {
+          "temperature": 0.6,
+          "score": 68,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3223
+        }
+      ]
+    },
+    {
+      "id": "d02l",
+      "group": "d02",
+      "domain": "Python 基础",
+      "tier": "低",
+      "question": "Python 的列表和元组有什么区别？什么时候该用哪个？",
+      "wordCount": 41,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 18,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2413
+        },
+        {
+          "temperature": 0.3,
+          "score": 18,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2280
+        },
+        {
+          "temperature": 0.4,
+          "score": 18,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2367
+        },
+        {
+          "temperature": 0.5,
+          "score": 22,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2358
+        },
+        {
+          "temperature": 0.6,
+          "score": 18,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2719
+        }
+      ]
+    },
+    {
+      "id": "d03h",
+      "group": "d03",
+      "domain": "SQL 查询优化",
+      "tier": "高",
+      "question": "SQL 里 JOIN 和子查询怎么选？性能差在哪里？",
+      "wordCount": 363,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2704
+        },
+        {
+          "temperature": 0.3,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3071
+        },
+        {
+          "temperature": 0.4,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2429
+        },
+        {
+          "temperature": 0.5,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2920
+        },
+        {
+          "temperature": 0.6,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2897
+        }
+      ]
+    },
+    {
+      "id": "d03m",
+      "group": "d03",
+      "domain": "SQL 查询优化",
+      "tier": "中",
+      "question": "SQL 里 JOIN 和子查询怎么选？性能差在哪里？",
+      "wordCount": 136,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2808
+        },
+        {
+          "temperature": 0.3,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2859
+        },
+        {
+          "temperature": 0.4,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3020
+        },
+        {
+          "temperature": 0.5,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2770
+        },
+        {
+          "temperature": 0.6,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2853
+        }
+      ]
+    },
+    {
+      "id": "d03l",
+      "group": "d03",
+      "domain": "SQL 查询优化",
+      "tier": "低",
+      "question": "SQL 里 JOIN 和子查询怎么选？性能差在哪里？",
+      "wordCount": 52,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2644
+        },
+        {
+          "temperature": 0.3,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3100
+        },
+        {
+          "temperature": 0.4,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2462
+        },
+        {
+          "temperature": 0.5,
+          "score": 18,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3023
+        },
+        {
+          "temperature": 0.6,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2879
+        }
+      ]
+    },
+    {
+      "id": "d04h",
+      "group": "d04",
+      "domain": "机器学习入门",
+      "tier": "高",
+      "question": "为什么会过拟合？训练集和测试集划分要注意什么？",
+      "wordCount": 324,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3287
+        },
+        {
+          "temperature": 0.3,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3070
+        },
+        {
+          "temperature": 0.4,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2602
+        },
+        {
+          "temperature": 0.5,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3076
+        },
+        {
+          "temperature": 0.6,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2632
+        }
+      ]
+    },
+    {
+      "id": "d04m",
+      "group": "d04",
+      "domain": "机器学习入门",
+      "tier": "中",
+      "question": "为什么会过拟合？训练集和测试集划分要注意什么？",
+      "wordCount": 126,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2407
+        },
+        {
+          "temperature": 0.3,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2504
+        },
+        {
+          "temperature": 0.4,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2609
+        },
+        {
+          "temperature": 0.5,
+          "score": 58,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3067
+        },
+        {
+          "temperature": 0.6,
+          "score": 68,
+          "publishReady": false,
+          "topicCount": 3,
+          "error": null,
+          "latencyMs": 2945
+        }
+      ]
+    },
+    {
+      "id": "d04l",
+      "group": "d04",
+      "domain": "机器学习入门",
+      "tier": "低",
+      "question": "为什么会过拟合？训练集和测试集划分要注意什么？",
+      "wordCount": 54,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 38,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2641
+        },
+        {
+          "temperature": 0.3,
+          "score": 32,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2679
+        },
+        {
+          "temperature": 0.4,
+          "score": 38,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2333
+        },
+        {
+          "temperature": 0.5,
+          "score": 42,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2515
+        },
+        {
+          "temperature": 0.6,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2371
+        }
+      ]
+    },
+    {
+      "id": "d05h",
+      "group": "d05",
+      "domain": "CSS Flex 布局",
+      "tier": "高",
+      "question": "flex 布局里 justify-content 和 align-items 分别控制什么？",
+      "wordCount": 361,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3149
+        },
+        {
+          "temperature": 0.3,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2774
+        },
+        {
+          "temperature": 0.4,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3373
+        },
+        {
+          "temperature": 0.5,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2775
+        },
+        {
+          "temperature": 0.6,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2888
+        }
+      ]
+    },
+    {
+      "id": "d05m",
+      "group": "d05",
+      "domain": "CSS Flex 布局",
+      "tier": "中",
+      "question": "flex 布局里 justify-content 和 align-items 分别控制什么？",
+      "wordCount": 151,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2522
+        },
+        {
+          "temperature": 0.3,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2893
+        },
+        {
+          "temperature": 0.4,
+          "score": 68,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2620
+        },
+        {
+          "temperature": 0.5,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2934
+        },
+        {
+          "temperature": 0.6,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2799
+        }
+      ]
+    },
+    {
+      "id": "d05l",
+      "group": "d05",
+      "domain": "CSS Flex 布局",
+      "tier": "低",
+      "question": "flex 布局里 justify-content 和 align-items 分别控制什么？",
+      "wordCount": 47,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2204
+        },
+        {
+          "temperature": 0.3,
+          "score": 22,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2435
+        },
+        {
+          "temperature": 0.4,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2208
+        },
+        {
+          "temperature": 0.5,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2928
+        },
+        {
+          "temperature": 0.6,
+          "score": 18,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2489
+        }
+      ]
+    },
+    {
+      "id": "d06h",
+      "group": "d06",
+      "domain": "Git 团队协作",
+      "tier": "高",
+      "question": "git merge 和 git rebase 有什么区别？团队协作该用哪个？",
+      "wordCount": 370,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2917
+        },
+        {
+          "temperature": 0.3,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2925
+        },
+        {
+          "temperature": 0.4,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2795
+        },
+        {
+          "temperature": 0.5,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2763
+        },
+        {
+          "temperature": 0.6,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2418
+        }
+      ]
+    },
+    {
+      "id": "d06m",
+      "group": "d06",
+      "domain": "Git 团队协作",
+      "tier": "中",
+      "question": "git merge 和 git rebase 有什么区别？团队协作该用哪个？",
+      "wordCount": 135,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 68,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2747
+        },
+        {
+          "temperature": 0.3,
+          "score": 68,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2640
+        },
+        {
+          "temperature": 0.4,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2759
+        },
+        {
+          "temperature": 0.5,
+          "score": 68,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2977
+        },
+        {
+          "temperature": 0.6,
+          "score": 72,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 5613
+        }
+      ]
+    },
+    {
+      "id": "d06l",
+      "group": "d06",
+      "domain": "Git 团队协作",
+      "tier": "低",
+      "question": "git merge 和 git rebase 有什么区别？团队协作该用哪个？",
+      "wordCount": 62,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2553
+        },
+        {
+          "temperature": 0.3,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 1915
+        },
+        {
+          "temperature": 0.4,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2377
+        },
+        {
+          "temperature": 0.5,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2231
+        },
+        {
+          "temperature": 0.6,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2219
+        }
+      ]
+    },
+    {
+      "id": "d07h",
+      "group": "d07",
+      "domain": "Excel 查找函数",
+      "tier": "高",
+      "question": "VLOOKUP 和 XLOOKUP 有什么区别？多条件查找怎么做？",
+      "wordCount": 388,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 78,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3278
+        },
+        {
+          "temperature": 0.3,
+          "score": 78,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2769
+        },
+        {
+          "temperature": 0.4,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2708
+        },
+        {
+          "temperature": 0.5,
+          "score": 78,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3051
+        },
+        {
+          "temperature": 0.6,
+          "score": 78,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 4185
+        }
+      ]
+    },
+    {
+      "id": "d07m",
+      "group": "d07",
+      "domain": "Excel 查找函数",
+      "tier": "中",
+      "question": "VLOOKUP 和 XLOOKUP 有什么区别？多条件查找怎么做？",
+      "wordCount": 147,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2838
+        },
+        {
+          "temperature": 0.3,
+          "score": 68,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2505
+        },
+        {
+          "temperature": 0.4,
+          "score": 72,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2625
+        },
+        {
+          "temperature": 0.5,
+          "score": 68,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2919
+        },
+        {
+          "temperature": 0.6,
+          "score": 68,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2823
+        }
+      ]
+    },
+    {
+      "id": "d07l",
+      "group": "d07",
+      "domain": "Excel 查找函数",
+      "tier": "低",
+      "question": "VLOOKUP 和 XLOOKUP 有什么区别？多条件查找怎么做？",
+      "wordCount": 65,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2947
+        },
+        {
+          "temperature": 0.3,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2981
+        },
+        {
+          "temperature": 0.4,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2326
+        },
+        {
+          "temperature": 0.5,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2407
+        },
+        {
+          "temperature": 0.6,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2693
+        }
+      ]
+    },
+    {
+      "id": "d08h",
+      "group": "d08",
+      "domain": "新媒体写作",
+      "tier": "高",
+      "question": "知乎回答的开头怎么写才能让人愿意读下去？",
+      "wordCount": 322,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2772
+        },
+        {
+          "temperature": 0.3,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2776
+        },
+        {
+          "temperature": 0.4,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2471
+        },
+        {
+          "temperature": 0.5,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3570
+        },
+        {
+          "temperature": 0.6,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2865
+        }
+      ]
+    },
+    {
+      "id": "d08m",
+      "group": "d08",
+      "domain": "新媒体写作",
+      "tier": "中",
+      "question": "知乎回答的开头怎么写才能让人愿意读下去？",
+      "wordCount": 120,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 58,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2669
+        },
+        {
+          "temperature": 0.3,
+          "score": 58,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2717
+        },
+        {
+          "temperature": 0.4,
+          "score": 58,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2965
+        },
+        {
+          "temperature": 0.5,
+          "score": 58,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2727
+        },
+        {
+          "temperature": 0.6,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2344
+        }
+      ]
+    },
+    {
+      "id": "d08l",
+      "group": "d08",
+      "domain": "新媒体写作",
+      "tier": "低",
+      "question": "知乎回答的开头怎么写才能让人愿意读下去？",
+      "wordCount": 47,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 38,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2243
+        },
+        {
+          "temperature": 0.3,
+          "score": 38,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2503
+        },
+        {
+          "temperature": 0.4,
+          "score": 38,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2529
+        },
+        {
+          "temperature": 0.5,
+          "score": 38,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2504
+        },
+        {
+          "temperature": 0.6,
+          "score": 35,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2307
+        }
+      ]
+    },
+    {
+      "id": "d09h",
+      "group": "d09",
+      "domain": "摄影构图",
+      "tier": "高",
+      "question": "新手学摄影，构图到底是在练什么？",
+      "wordCount": 303,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3185
+        },
+        {
+          "temperature": 0.3,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2913
+        },
+        {
+          "temperature": 0.4,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2971
+        },
+        {
+          "temperature": 0.5,
+          "score": 78,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3140
+        },
+        {
+          "temperature": 0.6,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2729
+        }
+      ]
+    },
+    {
+      "id": "d09m",
+      "group": "d09",
+      "domain": "摄影构图",
+      "tier": "中",
+      "question": "新手学摄影，构图到底是在练什么？",
+      "wordCount": 123,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2516
+        },
+        {
+          "temperature": 0.3,
+          "score": 58,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3011
+        },
+        {
+          "temperature": 0.4,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2852
+        },
+        {
+          "temperature": 0.5,
+          "score": 68,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2607
+        },
+        {
+          "temperature": 0.6,
+          "score": 58,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2731
+        }
+      ]
+    },
+    {
+      "id": "d09l",
+      "group": "d09",
+      "domain": "摄影构图",
+      "tier": "低",
+      "question": "新手学摄影，构图到底是在练什么？",
+      "wordCount": 49,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 18,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2704
+        },
+        {
+          "temperature": 0.3,
+          "score": 18,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2305
+        },
+        {
+          "temperature": 0.4,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2540
+        },
+        {
+          "temperature": 0.5,
+          "score": 18,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2319
+        },
+        {
+          "temperature": 0.6,
+          "score": 18,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2781
+        }
+      ]
+    },
+    {
+      "id": "d10h",
+      "group": "d10",
+      "domain": "英语学习方法",
+      "tier": "高",
+      "question": "背单词总是背了就忘，有什么科学的记忆方法？",
+      "wordCount": 376,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2795
+        },
+        {
+          "temperature": 0.3,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2657
+        },
+        {
+          "temperature": 0.4,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3022
+        },
+        {
+          "temperature": 0.5,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3556
+        },
+        {
+          "temperature": 0.6,
+          "score": 82,
+          "publishReady": true,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3250
+        }
+      ]
+    },
+    {
+      "id": "d10m",
+      "group": "d10",
+      "domain": "英语学习方法",
+      "tier": "中",
+      "question": "背单词总是背了就忘，有什么科学的记忆方法？",
+      "wordCount": 114,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2769
+        },
+        {
+          "temperature": 0.3,
+          "score": 72,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2743
+        },
+        {
+          "temperature": 0.4,
+          "score": 68,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2801
+        },
+        {
+          "temperature": 0.5,
+          "score": 68,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2855
+        },
+        {
+          "temperature": 0.6,
+          "score": 62,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 3232
+        }
+      ]
+    },
+    {
+      "id": "d10l",
+      "group": "d10",
+      "domain": "英语学习方法",
+      "tier": "低",
+      "question": "背单词总是背了就忘，有什么科学的记忆方法？",
+      "wordCount": 42,
+      "runs": [
+        {
+          "temperature": 0.2,
+          "score": 22,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2948
+        },
+        {
+          "temperature": 0.3,
+          "score": 28,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2614
+        },
+        {
+          "temperature": 0.4,
+          "score": 32,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2342
+        },
+        {
+          "temperature": 0.5,
+          "score": 32,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2590
+        },
+        {
+          "temperature": 0.6,
+          "score": 22,
+          "publishReady": false,
+          "topicCount": 4,
+          "error": null,
+          "latencyMs": 2953
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "perDraft": [
+      {
+        "id": "d01h",
+        "group": "d01",
+        "domain": "pandas 数据清洗",
+        "tier": "高",
+        "wordCount": 429,
+        "k": 5,
+        "runs": [
+          82,
+          82,
+          82,
+          78,
+          78
+        ],
+        "publishReadyVotes": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "publishReadyMajority": true,
+        "mean": 80.4,
+        "sigma": 2.191,
+        "cv": 0.027,
+        "min": 78,
+        "max": 82,
+        "range": 4,
+        "mad": 1.92,
+        "ciHalf": 2.72,
+        "edge": false
+      },
+      {
+        "id": "d01m",
+        "group": "d01",
+        "domain": "pandas 数据清洗",
+        "tier": "中",
+        "wordCount": 149,
+        "k": 5,
+        "runs": [
+          62,
+          62,
+          62,
+          62,
+          62
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 62,
+        "sigma": 0,
+        "cv": 0,
+        "min": 62,
+        "max": 62,
+        "range": 0,
+        "mad": 0,
+        "ciHalf": 0,
+        "edge": false
+      },
+      {
+        "id": "d01l",
+        "group": "d01",
+        "domain": "pandas 数据清洗",
+        "tier": "低",
+        "wordCount": 63,
+        "k": 5,
+        "runs": [
+          22,
+          28,
+          28,
+          28,
+          28
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 26.8,
+        "sigma": 2.683,
+        "cv": 0.1,
+        "min": 22,
+        "max": 28,
+        "range": 6,
+        "mad": 1.92,
+        "ciHalf": 3.33,
+        "edge": false
+      },
+      {
+        "id": "d02h",
+        "group": "d02",
+        "domain": "Python 基础",
+        "tier": "高",
+        "wordCount": 317,
+        "k": 5,
+        "runs": [
+          78,
+          82,
+          78,
+          78,
+          84
+        ],
+        "publishReadyVotes": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "publishReadyMajority": true,
+        "mean": 80,
+        "sigma": 2.828,
+        "cv": 0.035,
+        "min": 78,
+        "max": 84,
+        "range": 6,
+        "mad": 2.4,
+        "ciHalf": 3.51,
+        "edge": false
+      },
+      {
+        "id": "d02m",
+        "group": "d02",
+        "domain": "Python 基础",
+        "tier": "中",
+        "wordCount": 96,
+        "k": 5,
+        "runs": [
+          72,
+          72,
+          68,
+          68,
+          68
+        ],
+        "publishReadyVotes": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 69.6,
+        "sigma": 2.191,
+        "cv": 0.031,
+        "min": 68,
+        "max": 72,
+        "range": 4,
+        "mad": 1.92,
+        "ciHalf": 2.72,
+        "edge": false
+      },
+      {
+        "id": "d02l",
+        "group": "d02",
+        "domain": "Python 基础",
+        "tier": "低",
+        "wordCount": 41,
+        "k": 5,
+        "runs": [
+          18,
+          18,
+          18,
+          22,
+          18
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 18.8,
+        "sigma": 1.789,
+        "cv": 0.095,
+        "min": 18,
+        "max": 22,
+        "range": 4,
+        "mad": 1.28,
+        "ciHalf": 2.22,
+        "edge": false
+      },
+      {
+        "id": "d03h",
+        "group": "d03",
+        "domain": "SQL 查询优化",
+        "tier": "高",
+        "wordCount": 363,
+        "k": 5,
+        "runs": [
+          78,
+          78,
+          78,
+          78,
+          78
+        ],
+        "publishReadyVotes": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "publishReadyMajority": true,
+        "mean": 78,
+        "sigma": 0,
+        "cv": 0,
+        "min": 78,
+        "max": 78,
+        "range": 0,
+        "mad": 0,
+        "ciHalf": 0,
+        "edge": false
+      },
+      {
+        "id": "d03m",
+        "group": "d03",
+        "domain": "SQL 查询优化",
+        "tier": "中",
+        "wordCount": 136,
+        "k": 5,
+        "runs": [
+          62,
+          62,
+          62,
+          62,
+          62
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 62,
+        "sigma": 0,
+        "cv": 0,
+        "min": 62,
+        "max": 62,
+        "range": 0,
+        "mad": 0,
+        "ciHalf": 0,
+        "edge": false
+      },
+      {
+        "id": "d03l",
+        "group": "d03",
+        "domain": "SQL 查询优化",
+        "tier": "低",
+        "wordCount": 52,
+        "k": 5,
+        "runs": [
+          28,
+          28,
+          28,
+          18,
+          28
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 26,
+        "sigma": 4.472,
+        "cv": 0.172,
+        "min": 18,
+        "max": 28,
+        "range": 10,
+        "mad": 3.2,
+        "ciHalf": 5.55,
+        "edge": false
+      },
+      {
+        "id": "d04h",
+        "group": "d04",
+        "domain": "机器学习入门",
+        "tier": "高",
+        "wordCount": 324,
+        "k": 5,
+        "runs": [
+          82,
+          78,
+          82,
+          82,
+          82
+        ],
+        "publishReadyVotes": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "publishReadyMajority": true,
+        "mean": 81.2,
+        "sigma": 1.789,
+        "cv": 0.022,
+        "min": 78,
+        "max": 82,
+        "range": 4,
+        "mad": 1.28,
+        "ciHalf": 2.22,
+        "edge": false
+      },
+      {
+        "id": "d04m",
+        "group": "d04",
+        "domain": "机器学习入门",
+        "tier": "中",
+        "wordCount": 126,
+        "k": 5,
+        "runs": [
+          62,
+          62,
+          62,
+          58,
+          68
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 62.4,
+        "sigma": 3.578,
+        "cv": 0.057,
+        "min": 58,
+        "max": 68,
+        "range": 10,
+        "mad": 2.24,
+        "ciHalf": 4.44,
+        "edge": true
+      },
+      {
+        "id": "d04l",
+        "group": "d04",
+        "domain": "机器学习入门",
+        "tier": "低",
+        "wordCount": 54,
+        "k": 5,
+        "runs": [
+          38,
+          32,
+          38,
+          42,
+          28
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 35.6,
+        "sigma": 5.55,
+        "cv": 0.156,
+        "min": 28,
+        "max": 42,
+        "range": 14,
+        "mad": 4.48,
+        "ciHalf": 6.89,
+        "edge": false
+      },
+      {
+        "id": "d05h",
+        "group": "d05",
+        "domain": "CSS Flex 布局",
+        "tier": "高",
+        "wordCount": 361,
+        "k": 5,
+        "runs": [
+          82,
+          82,
+          82,
+          82,
+          82
+        ],
+        "publishReadyVotes": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "publishReadyMajority": true,
+        "mean": 82,
+        "sigma": 0,
+        "cv": 0,
+        "min": 82,
+        "max": 82,
+        "range": 0,
+        "mad": 0,
+        "ciHalf": 0,
+        "edge": false
+      },
+      {
+        "id": "d05m",
+        "group": "d05",
+        "domain": "CSS Flex 布局",
+        "tier": "中",
+        "wordCount": 151,
+        "k": 5,
+        "runs": [
+          62,
+          62,
+          68,
+          62,
+          62
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 63.2,
+        "sigma": 2.683,
+        "cv": 0.042,
+        "min": 62,
+        "max": 68,
+        "range": 6,
+        "mad": 1.92,
+        "ciHalf": 3.33,
+        "edge": true
+      },
+      {
+        "id": "d05l",
+        "group": "d05",
+        "domain": "CSS Flex 布局",
+        "tier": "低",
+        "wordCount": 47,
+        "k": 5,
+        "runs": [
+          28,
+          22,
+          28,
+          28,
+          18
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 24.8,
+        "sigma": 4.604,
+        "cv": 0.186,
+        "min": 18,
+        "max": 28,
+        "range": 10,
+        "mad": 3.84,
+        "ciHalf": 5.72,
+        "edge": false
+      },
+      {
+        "id": "d06h",
+        "group": "d06",
+        "domain": "Git 团队协作",
+        "tier": "高",
+        "wordCount": 370,
+        "k": 5,
+        "runs": [
+          82,
+          82,
+          82,
+          82,
+          78
+        ],
+        "publishReadyVotes": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "publishReadyMajority": true,
+        "mean": 81.2,
+        "sigma": 1.789,
+        "cv": 0.022,
+        "min": 78,
+        "max": 82,
+        "range": 4,
+        "mad": 1.28,
+        "ciHalf": 2.22,
+        "edge": false
+      },
+      {
+        "id": "d06m",
+        "group": "d06",
+        "domain": "Git 团队协作",
+        "tier": "中",
+        "wordCount": 135,
+        "k": 5,
+        "runs": [
+          68,
+          68,
+          62,
+          68,
+          72
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 67.6,
+        "sigma": 3.578,
+        "cv": 0.053,
+        "min": 62,
+        "max": 72,
+        "range": 10,
+        "mad": 2.24,
+        "ciHalf": 4.44,
+        "edge": false
+      },
+      {
+        "id": "d06l",
+        "group": "d06",
+        "domain": "Git 团队协作",
+        "tier": "低",
+        "wordCount": 62,
+        "k": 5,
+        "runs": [
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 28,
+        "sigma": 0,
+        "cv": 0,
+        "min": 28,
+        "max": 28,
+        "range": 0,
+        "mad": 0,
+        "ciHalf": 0,
+        "edge": false
+      },
+      {
+        "id": "d07h",
+        "group": "d07",
+        "domain": "Excel 查找函数",
+        "tier": "高",
+        "wordCount": 388,
+        "k": 5,
+        "runs": [
+          78,
+          78,
+          78,
+          78,
+          78
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 78,
+        "sigma": 0,
+        "cv": 0,
+        "min": 78,
+        "max": 78,
+        "range": 0,
+        "mad": 0,
+        "ciHalf": 0,
+        "edge": false
+      },
+      {
+        "id": "d07m",
+        "group": "d07",
+        "domain": "Excel 查找函数",
+        "tier": "中",
+        "wordCount": 147,
+        "k": 5,
+        "runs": [
+          62,
+          68,
+          72,
+          68,
+          68
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 67.6,
+        "sigma": 3.578,
+        "cv": 0.053,
+        "min": 62,
+        "max": 72,
+        "range": 10,
+        "mad": 2.24,
+        "ciHalf": 4.44,
+        "edge": false
+      },
+      {
+        "id": "d07l",
+        "group": "d07",
+        "domain": "Excel 查找函数",
+        "tier": "低",
+        "wordCount": 65,
+        "k": 5,
+        "runs": [
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 28,
+        "sigma": 0,
+        "cv": 0,
+        "min": 28,
+        "max": 28,
+        "range": 0,
+        "mad": 0,
+        "ciHalf": 0,
+        "edge": false
+      },
+      {
+        "id": "d08h",
+        "group": "d08",
+        "domain": "新媒体写作",
+        "tier": "高",
+        "wordCount": 322,
+        "k": 5,
+        "runs": [
+          78,
+          78,
+          78,
+          78,
+          78
+        ],
+        "publishReadyVotes": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "publishReadyMajority": true,
+        "mean": 78,
+        "sigma": 0,
+        "cv": 0,
+        "min": 78,
+        "max": 78,
+        "range": 0,
+        "mad": 0,
+        "ciHalf": 0,
+        "edge": false
+      },
+      {
+        "id": "d08m",
+        "group": "d08",
+        "domain": "新媒体写作",
+        "tier": "中",
+        "wordCount": 120,
+        "k": 5,
+        "runs": [
+          58,
+          58,
+          58,
+          58,
+          62
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 58.8,
+        "sigma": 1.789,
+        "cv": 0.03,
+        "min": 58,
+        "max": 62,
+        "range": 4,
+        "mad": 1.28,
+        "ciHalf": 2.22,
+        "edge": true
+      },
+      {
+        "id": "d08l",
+        "group": "d08",
+        "domain": "新媒体写作",
+        "tier": "低",
+        "wordCount": 47,
+        "k": 5,
+        "runs": [
+          38,
+          38,
+          38,
+          38,
+          35
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 37.4,
+        "sigma": 1.342,
+        "cv": 0.036,
+        "min": 35,
+        "max": 38,
+        "range": 3,
+        "mad": 0.96,
+        "ciHalf": 1.67,
+        "edge": false
+      },
+      {
+        "id": "d09h",
+        "group": "d09",
+        "domain": "摄影构图",
+        "tier": "高",
+        "wordCount": 303,
+        "k": 5,
+        "runs": [
+          78,
+          78,
+          78,
+          78,
+          82
+        ],
+        "publishReadyVotes": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "publishReadyMajority": true,
+        "mean": 78.8,
+        "sigma": 1.789,
+        "cv": 0.023,
+        "min": 78,
+        "max": 82,
+        "range": 4,
+        "mad": 1.28,
+        "ciHalf": 2.22,
+        "edge": false
+      },
+      {
+        "id": "d09m",
+        "group": "d09",
+        "domain": "摄影构图",
+        "tier": "中",
+        "wordCount": 123,
+        "k": 5,
+        "runs": [
+          62,
+          58,
+          62,
+          68,
+          58
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 61.6,
+        "sigma": 4.099,
+        "cv": 0.067,
+        "min": 58,
+        "max": 68,
+        "range": 10,
+        "mad": 2.88,
+        "ciHalf": 5.09,
+        "edge": true
+      },
+      {
+        "id": "d09l",
+        "group": "d09",
+        "domain": "摄影构图",
+        "tier": "低",
+        "wordCount": 49,
+        "k": 5,
+        "runs": [
+          18,
+          18,
+          28,
+          18,
+          18
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 20,
+        "sigma": 4.472,
+        "cv": 0.224,
+        "min": 18,
+        "max": 28,
+        "range": 10,
+        "mad": 3.2,
+        "ciHalf": 5.55,
+        "edge": false
+      },
+      {
+        "id": "d10h",
+        "group": "d10",
+        "domain": "英语学习方法",
+        "tier": "高",
+        "wordCount": 376,
+        "k": 5,
+        "runs": [
+          82,
+          82,
+          82,
+          82,
+          82
+        ],
+        "publishReadyVotes": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "publishReadyMajority": true,
+        "mean": 82,
+        "sigma": 0,
+        "cv": 0,
+        "min": 82,
+        "max": 82,
+        "range": 0,
+        "mad": 0,
+        "ciHalf": 0,
+        "edge": false
+      },
+      {
+        "id": "d10m",
+        "group": "d10",
+        "domain": "英语学习方法",
+        "tier": "中",
+        "wordCount": 114,
+        "k": 5,
+        "runs": [
+          62,
+          72,
+          68,
+          68,
+          62
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 66.4,
+        "sigma": 4.336,
+        "cv": 0.065,
+        "min": 62,
+        "max": 72,
+        "range": 10,
+        "mad": 3.52,
+        "ciHalf": 5.38,
+        "edge": false
+      },
+      {
+        "id": "d10l",
+        "group": "d10",
+        "domain": "英语学习方法",
+        "tier": "低",
+        "wordCount": 42,
+        "k": 5,
+        "runs": [
+          22,
+          28,
+          32,
+          32,
+          22
+        ],
+        "publishReadyVotes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "publishReadyMajority": false,
+        "mean": 27.2,
+        "sigma": 5.02,
+        "cv": 0.185,
+        "min": 22,
+        "max": 32,
+        "range": 10,
+        "mad": 4.16,
+        "ciHalf": 6.23,
+        "edge": false
+      }
+    ],
+    "noise": {
+      "noiseFloorK5": 2.834,
+      "betweenSd": 22.788,
+      "snr": 64.64,
+      "r1": 0.985,
+      "rK3": 0.995,
+      "rK5": 0.997,
+      "noiseFloorK3Prod": 3.05,
+      "r1K3Prod": 0.982
+    },
+    "cvBuckets": {
+      "excellent": 23,
+      "acceptable": 2,
+      "unreliable": 5
+    },
+    "tiers": {
+      "stats": {
+        "高": {
+          "n": 10,
+          "mean": 79.96,
+          "meanSigma": 1.039,
+          "min": 78,
+          "max": 82,
+          "wordMean": 355
+        },
+        "中": {
+          "n": 10,
+          "mean": 64.12,
+          "meanSigma": 2.583,
+          "min": 58.8,
+          "max": 69.6,
+          "wordMean": 130
+        },
+        "低": {
+          "n": 10,
+          "mean": 27.26,
+          "meanSigma": 2.993,
+          "min": 18.8,
+          "max": 37.4,
+          "wordMean": 52
+        }
+      },
+      "anovaF": 451.77,
+      "anovaCritical": 3.35,
+      "pairs": {
+        "total": 30,
+        "correct": 30,
+        "rate": 1,
+        "detail": {
+          "高中": [
+            10,
+            10
+          ],
+          "高低": [
+            10,
+            10
+          ],
+          "中低": [
+            10,
+            10
+          ]
+        }
+      },
+      "cohensD": {
+        "高中": 3.94,
+        "高低": 13.1,
+        "中低": 9.16
+      }
+    },
+    "consistency": {
+      "decisionAgree": 0.953,
+      "decisionKappa": 0.901,
+      "readyAgree": 0.973,
+      "readyKappa": 0.938
+    },
+    "lengthBias": {
+      "rhoOverall": 0.908,
+      "rhoByTier": {
+        "高": 0.167,
+        "中": -0.091,
+        "低": 0.402
+      }
+    },
+    "edge": {
+      "count": 4,
+      "rate": 0.133,
+      "unreliableCount": 5
+    }
+  }
+}

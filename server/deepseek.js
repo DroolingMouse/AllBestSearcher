@@ -166,7 +166,7 @@ export async function chatText({ system, messages = [], temperature = 1.0, timeo
 }
 
 // 结构化 JSON 对话：JSON Mode + 解析失败自动重试 + 让 AI 自修复上次的坏输出
-export async function chatJSON({ system, user, temperature = 0.3, timeoutMs }) {
+export async function chatJSON({ system, user, temperature = 0.3, timeoutMs, maxAttempts = 3, maxTokens }) {
   const sysContent =
     `${system}\n\n【输出格式要求】你必须输出一个单独的、合法的 JSON 对象（json），` +
     '不要输出任何解释性文字，不要输出 markdown 代码块以外的内容，所有字符串使用中文。' +
@@ -177,11 +177,11 @@ export async function chatJSON({ system, user, temperature = 0.3, timeoutMs }) {
   ];
   let lastErr;
   let lastText = '';
-  for (let attempt = 0; attempt < 3; attempt += 1) {
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     // 重试率监控：attempt>0 即代表上一轮输出损坏/解析失败，条数用于改造前后对比（见完成标准）
-    if (attempt > 0) console.warn(`[chatJSON] 第 ${attempt + 1}/3 次尝试（上一轮输出异常，自动重试）`);
+    if (attempt > 0) console.warn(`[chatJSON] 第 ${attempt + 1}/${maxAttempts} 次尝试（上一轮输出异常，自动重试）`);
     try {
-      const text = await rawChat({ messages, temperature, json: true, timeoutMs });
+      const text = await rawChat({ messages, temperature, json: true, timeoutMs, maxTokens });
       lastText = text;
       return parseJsonLoose(text);
     } catch (err) {

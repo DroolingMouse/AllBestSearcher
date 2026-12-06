@@ -1,0 +1,1396 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-06T09:25:30.431Z",
+    "model": "deepseek-chat",
+    "temperatures": [
+      0.2,
+      0.4,
+      0.6
+    ],
+    "arms": [
+      "noCommunity",
+      "withCommunity"
+    ],
+    "fixturePath": "scripts/fixtures/community-fixtures.json",
+    "quotaBefore": [
+      {
+        "apiId": "zhihu_search",
+        "apiName": "知乎搜索",
+        "total": 5000,
+        "used": 68,
+        "remaining": 4932
+      },
+      {
+        "apiId": "global_search",
+        "apiName": "全网搜索",
+        "total": 5000,
+        "used": 17,
+        "remaining": 4983
+      },
+      {
+        "apiId": "question_discovery",
+        "apiName": "问题发现",
+        "total": 100,
+        "used": 16,
+        "remaining": 84
+      },
+      {
+        "apiId": "hot_list",
+        "apiName": "热榜",
+        "total": 100,
+        "used": 1,
+        "remaining": 99
+      },
+      {
+        "apiId": "zhida_openai",
+        "apiName": "直答",
+        "total": 100,
+        "used": 1,
+        "remaining": 99
+      }
+    ],
+    "quotaAfter": [
+      {
+        "apiId": "zhihu_search",
+        "apiName": "知乎搜索",
+        "total": 5000,
+        "used": 68,
+        "remaining": 4932
+      },
+      {
+        "apiId": "global_search",
+        "apiName": "全网搜索",
+        "total": 5000,
+        "used": 17,
+        "remaining": 4983
+      },
+      {
+        "apiId": "question_discovery",
+        "apiName": "问题发现",
+        "total": 100,
+        "used": 16,
+        "remaining": 84
+      },
+      {
+        "apiId": "hot_list",
+        "apiName": "热榜",
+        "total": 100,
+        "used": 1,
+        "remaining": 99
+      },
+      {
+        "apiId": "zhida_openai",
+        "apiName": "直答",
+        "total": 100,
+        "used": 1,
+        "remaining": 99
+      }
+    ],
+    "questions": {
+      "d01m": {
+        "questionUrl": "https://www.zhihu.com/question/1891812856208541176",
+        "communityItemCount": 5
+      },
+      "d02m": {
+        "questionUrl": "https://www.zhihu.com/question/2099100912836939811",
+        "communityItemCount": 2
+      },
+      "d03m": {
+        "questionUrl": "https://www.zhihu.com/question/484029728",
+        "communityItemCount": 8
+      },
+      "d04m": {
+        "questionUrl": "https://www.zhihu.com/question/521511531",
+        "communityItemCount": 8
+      },
+      "d05m": {
+        "questionUrl": "https://www.zhihu.com/question/620420384",
+        "communityItemCount": 8
+      },
+      "d06m": {
+        "questionUrl": "https://www.zhihu.com/question/36509119",
+        "communityItemCount": 8
+      },
+      "d07m": {
+        "questionUrl": "https://www.zhihu.com/question/343622983",
+        "communityItemCount": 8
+      },
+      "d08m": {
+        "questionUrl": "https://www.zhihu.com/question/2108110839878267709",
+        "communityItemCount": 3
+      },
+      "d09m": {
+        "questionUrl": "https://www.zhihu.com/question/46536514",
+        "communityItemCount": 8
+      },
+      "d10m": {
+        "questionUrl": "https://www.zhihu.com/question/2112571114245328981",
+        "communityItemCount": 2
+      }
+    },
+    "excluded": [],
+    "note": "两臂评分全部读取 fixture，评分循环内零知乎接口调用；community 归一化与线上 gradeOnce 一致（covered/missing ≤4×80 字，increment ≤160 字）"
+  },
+  "drafts": [
+    {
+      "id": "d01m",
+      "domain": "pandas 数据清洗",
+      "question": "如何用 pandas 批量处理 Excel 里的缺失值和重复值？",
+      "questionUrl": "https://www.zhihu.com/question/1891812856208541176",
+      "communityItemCount": 5,
+      "arms": {
+        "noCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2578
+            },
+            {
+              "temperature": 0.4,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2550
+            },
+            {
+              "temperature": 0.6,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2932
+            }
+          ]
+        },
+        "withCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 58,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "用 drop_duplicates 去重",
+                  "按指定列判断重复",
+                  "fillna 与 dropna 处理缺失"
+                ],
+                "missing": [
+                  "Excel 转 CSV 或指定 engine 的读入优化",
+                  "去重前先统计重复量、用 duplicated 标记重复行",
+                  "分步计时定位性能瓶颈的思路",
+                  "keep 参数与 subset 的具体用法示例"
+                ],
+                "increment": "暂无明显增量，用户提到的分块读取社区也有涉及，建议补上字符串清洗与类型转换的实操细节来形成差异。"
+              },
+              "error": null,
+              "latencyMs": 4508
+            },
+            {
+              "temperature": 0.4,
+              "score": 58,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "用 drop_duplicates 去重",
+                  "按指定列判断重复",
+                  "读取 Excel 的基本写法"
+                ],
+                "missing": [
+                  "去重前先标记重复行、统计重复次数再决定删除策略",
+                  "分步计时定位性能瓶颈，而不是笼统说分块读取",
+                  "保留首次或末次出现的 keep 参数用法",
+                  "把读 Excel、去重、写回 Excel 拆成完整闭环示例"
+                ],
+                "increment": "提到先用 info() 预览数据类型和缺失情况再动手，这个先摸底的习惯是社区摘要里没强调的增量。"
+              },
+              "error": null,
+              "latencyMs": 3479
+            },
+            {
+              "temperature": 0.6,
+              "score": 58,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "用 drop_duplicates 去重",
+                  "用 fillna 或 dropna 处理缺失值",
+                  "读取 Excel 并做基础清洗的流程"
+                ],
+                "missing": [
+                  "drop_duplicates 的 subset 与 keep 参数用法",
+                  "先标记重复行再决定是否删除的思路",
+                  "分步计时定位性能瓶颈的方法",
+                  "字符串清洗与类型转换的具体操作"
+                ],
+                "increment": "提出了先用 info() 摸底再动手、以及大数据量分块读取的意识，社区摘要里没有重点讲这两点。"
+              },
+              "error": null,
+              "latencyMs": 3276
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d02m",
+      "domain": "Python 基础",
+      "question": "Python 的列表和元组有什么区别？什么时候该用哪个？",
+      "questionUrl": "https://www.zhihu.com/question/2099100912836939811",
+      "communityItemCount": 2,
+      "arms": {
+        "noCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 72,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2597
+            },
+            {
+              "temperature": 0.4,
+              "score": 72,
+              "publishReady": true,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 3096
+            },
+            {
+              "temperature": 0.6,
+              "score": 72,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2631
+            }
+          ]
+        },
+        "withCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 72,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "列表可变、元组不可变",
+                  "增删改用列表、固定数据用元组",
+                  "元组可作字典 key、列表不行",
+                  "方括号与圆括号的语法区别"
+                ],
+                "missing": [
+                  "列表与元组在索引、切片、遍历上的支持情况对比",
+                  "元组可作函数返回多值的载体这一常见用法",
+                  "用代码演示对元组赋值触发 TypeError"
+                ],
+                "increment": "补充了元组性能略优但日常难以感知的务实提醒，避免读者过度迷信性能差异。"
+              },
+              "error": null,
+              "latencyMs": 3113
+            },
+            {
+              "temperature": 0.4,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "列表可变、元组不可变的基本区别",
+                  "按数据是否变化来选择用哪个",
+                  "元组可作字典 key"
+                ],
+                "missing": [
+                  "列表与元组在定义符号、增删元素、重复元素等维度的逐项对比",
+                  "函数返回多个值时元组的典型用法",
+                  "用代码示例配合讲解"
+                ],
+                "increment": "提到了元组在性能上略优这一点，社区摘要里没有展开，可以作为一个可验证的小增量。"
+              },
+              "error": null,
+              "latencyMs": 2857
+            },
+            {
+              "temperature": 0.6,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "列表可变、元组不可变",
+                  "元组可作字典 key 而列表不行",
+                  "按数据是否变化来选择容器"
+                ],
+                "missing": [
+                  "用对比表格逐项列清增删改、索引、切片、遍历等差异",
+                  "结合代码逐条讲解",
+                  "函数返回多值等实际使用场景"
+                ],
+                "increment": "点出了元组在性能上略有优势这一社区摘要里没展开的细节，但还停留在口头层面，建议补上实测或场景说明。"
+              },
+              "error": null,
+              "latencyMs": 3279
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d03m",
+      "domain": "SQL 查询优化",
+      "question": "SQL 里 JOIN 和子查询怎么选？性能差在哪里？",
+      "questionUrl": "https://www.zhihu.com/question/484029728",
+      "communityItemCount": 8,
+      "arms": {
+        "noCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2615
+            },
+            {
+              "temperature": 0.4,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2187
+            },
+            {
+              "temperature": 0.6,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2583
+            }
+          ]
+        },
+        "withCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "关联字段建索引是优化重点",
+                  "相关子查询会反复执行导致变慢"
+                ],
+                "missing": [
+                  "用 EXPLAIN 看执行计划定位慢点",
+                  "慢查询日志与定位慢 SQL 的流程",
+                  "覆盖索引、最左前缀等索引机制",
+                  "JOIN 类型与连接顺序对性能的影响"
+                ],
+                "increment": "暂无明显增量，用户观点与社区主流说法基本重合，缺少个人排查实例与执行计划层面的细节。"
+              },
+              "error": null,
+              "latencyMs": 3492
+            },
+            {
+              "temperature": 0.4,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "关联字段建索引能提升性能",
+                  "子查询在某些场景下性能较差"
+                ],
+                "missing": [
+                  "用 EXPLAIN 看执行计划定位问题",
+                  "慢查询日志与定位慢 SQL 的流程",
+                  "JOIN 驱动表选择与 JOIN 顺序的影响",
+                  "聚合、GROUP BY 与临时表相关的性能点"
+                ],
+                "increment": "暂无明显增量，观点与社区主流方向一致但更简略"
+              },
+              "error": null,
+              "latencyMs": 3362
+            },
+            {
+              "temperature": 0.6,
+              "score": 58,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "关联字段建索引能改善性能",
+                  "子查询在部分场景下性能较差"
+                ],
+                "missing": [
+                  "用 EXPLAIN 看执行计划定位问题",
+                  "慢查询日志与定位慢 SQL 的流程",
+                  "索引类型与覆盖索引、最左前缀等细节",
+                  "区分执行慢、锁等待、资源不足三类慢因"
+                ],
+                "increment": "明确点出相关子查询引用外层字段会反复执行这一机制，社区摘要里多讲排查流程而少讲这条语义层面的原因。"
+              },
+              "error": null,
+              "latencyMs": 2992
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d04m",
+      "domain": "机器学习入门",
+      "question": "为什么会过拟合？训练集和测试集划分要注意什么？",
+      "questionUrl": "https://www.zhihu.com/question/521511531",
+      "communityItemCount": 8,
+      "arms": {
+        "noCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2988
+            },
+            {
+              "temperature": 0.4,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2710
+            },
+            {
+              "temperature": 0.6,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2307
+            }
+          ]
+        },
+        "withCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "过拟合是模型记住了训练数据的噪声和细节",
+                  "模型过于复杂或数据量太少是主因",
+                  "用正则化、交叉验证、留出测试集来缓解",
+                  "数据划分要随机、保证分布一致"
+                ],
+                "missing": [
+                  "用生活化类比或具体案例把抽象概念讲活（如背题、划重点的比喻）",
+                  "欠拟合与过拟合的对照，以及两者如何区分",
+                  "训练集与测试集分布不一致带来的具体后果",
+                  "对过拟合成因的更深讨论，如模型复杂度与数据量的相对关系"
+                ],
+                "increment": "暂无明显增量，你的表述基本落在社区已有共识范围内，缺少个人化的例子或新角度。"
+              },
+              "error": null,
+              "latencyMs": 3778
+            },
+            {
+              "temperature": 0.4,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "过拟合是模型过度记忆训练数据中的噪声和细节",
+                  "成因包括模型过于复杂、训练数据量不足",
+                  "用测试集评估泛化能力、划分数据要随机"
+                ],
+                "missing": [
+                  "欠拟合与过拟合的对照，以及学习率、模型容量对两者的影响",
+                  "用训练集与测试集指标差距来诊断过拟合的具体做法",
+                  "交叉验证的具体切分方式和它在模型选择中的作用",
+                  "正则化约束模型复杂度的机制"
+                ],
+                "increment": "暂无明显增量"
+              },
+              "error": null,
+              "latencyMs": 3156
+            },
+            {
+              "temperature": 0.6,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": ""
+              },
+              "error": null,
+              "latencyMs": 3123
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d05m",
+      "domain": "CSS Flex 布局",
+      "question": "flex 布局里 justify-content 和 align-items 分别控制什么？",
+      "questionUrl": "https://www.zhihu.com/question/620420384",
+      "communityItemCount": 8,
+      "arms": {
+        "noCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 68,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2273
+            },
+            {
+              "temperature": 0.4,
+              "score": 68,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2559
+            },
+            {
+              "temperature": 0.6,
+              "score": 68,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2117
+            }
+          ]
+        },
+        "withCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "justify-content 与 align-items 分别控制主轴与交叉轴对齐",
+                  "两轴方向会随 flex-direction 变化"
+                ],
+                "missing": [
+                  "flex 容器与项目的整体概念框架（容器、元素、主轴、交叉轴四要素）",
+                  "flex-grow 等弹性伸缩属性在响应式布局中的作用",
+                  "结合媒体查询实现多屏幕适配的实践"
+                ],
+                "increment": "用一句话点破 column 方向下水平垂直互换的易错点，比社区泛谈概念更直接可用。"
+              },
+              "error": null,
+              "latencyMs": 3054
+            },
+            {
+              "temperature": 0.4,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "justify-content 与 align-items 分别控制主轴和交叉轴对齐",
+                  "flex-direction 改变方向后两个属性的效果会互换"
+                ],
+                "missing": [
+                  "flex 布局的四大要素：容器、元素、主轴、交叉轴的整体框架",
+                  "响应式场景下 flex 配合 @media 的用法",
+                  "flex-grow 等弹性伸缩参数让元素随容器大小动态变化"
+                ],
+                "increment": "用一句话点明了 flex-direction: column 会让水平垂直控制互换，比社区摘要里泛泛谈优点的回答更直接命中这个易错点。"
+              },
+              "error": null,
+              "latencyMs": 3390
+            },
+            {
+              "temperature": 0.6,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "justify-content 与 align-items 分别控制主轴和交叉轴对齐",
+                  "flex-direction 改变后主轴方向随之变化"
+                ],
+                "missing": [
+                  "flex 容器与项目的整体概念框架",
+                  "flex-grow 等弹性伸缩属性在响应式中的作用",
+                  "flex-wrap 换行与 align-content 的配合",
+                  "结合媒体查询做响应式布局的实践"
+                ],
+                "increment": "用一句话点破了 flex-direction: column 会让两个属性的控制方向互换，这个易错提醒比多数社区回答更直接。"
+              },
+              "error": null,
+              "latencyMs": 3132
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d06m",
+      "domain": "Git 团队协作",
+      "question": "git merge 和 git rebase 有什么区别？团队协作该用哪个？",
+      "questionUrl": "https://www.zhihu.com/question/36509119",
+      "communityItemCount": 8,
+      "arms": {
+        "noCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2639
+            },
+            {
+              "temperature": 0.4,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 3028
+            },
+            {
+              "temperature": 0.6,
+              "score": 72,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2977
+            }
+          ]
+        },
+        "withCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "公共分支不要 rebase、避免改写他人历史",
+                  "个人开发分支用 rebase 保持整洁、合并主干用 merge"
+                ],
+                "missing": [
+                  "merge 与 rebase 协同使用而非二选一，比如先 rebase master 再合并",
+                  "rebase 会重写 commit hash、rebase -i 可整理提交",
+                  "冲突解决次数与方式的差异",
+                  "pull 默认 merge 还是 rebase 的团队配置与线性历史策略"
+                ],
+                "increment": "暂无明显增量"
+              },
+              "error": null,
+              "latencyMs": 3173
+            },
+            {
+              "temperature": 0.4,
+              "score": 72,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "公共分支禁用 rebase、避免改写他人历史",
+                  "个人开发分支用 rebase 保持整洁、合入主干用 merge",
+                  "最终以团队规范为准"
+                ],
+                "missing": [
+                  "merge 与 rebase 应协同使用而非二选一的具体工作流",
+                  "rebase 过程中冲突需逐个提交解决、与 merge 一次解决的差异",
+                  "业务与开发流程决定工具选择这一视角",
+                  "pull 默认 merge 带来的历史污染及 pull.rebase 配置"
+                ],
+                "increment": "暂无明显增量"
+              },
+              "error": null,
+              "latencyMs": 3324
+            },
+            {
+              "temperature": 0.6,
+              "score": 68,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "公共分支不要 rebase、个人分支可用 rebase 的分工原则",
+                  "merge 保留分叉历史、rebase 得到线性历史"
+                ],
+                "missing": [
+                  "两者协同使用而非二选一的整体模型",
+                  "rebase 重写提交历史与 commit hash 的具体后果",
+                  "rebase 过程中冲突需逐个提交解决的操作细节",
+                  "按业务与团队流程决定工具选择的视角"
+                ],
+                "increment": "暂无明显增量，观点与社区主流一致但更简略"
+              },
+              "error": null,
+              "latencyMs": 3753
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d07m",
+      "domain": "Excel 查找函数",
+      "question": "VLOOKUP 和 XLOOKUP 有什么区别？多条件查找怎么做？",
+      "questionUrl": "https://www.zhihu.com/question/343622983",
+      "communityItemCount": 8,
+      "arms": {
+        "noCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 3018
+            },
+            {
+              "temperature": 0.4,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2434
+            },
+            {
+              "temperature": 0.6,
+              "score": 68,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2796
+            }
+          ]
+        },
+        "withCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "XLOOKUP 可双向查找、不受从左往右限制",
+                  "XLOOKUP 默认精确匹配、可指定找不到时的返回值",
+                  "多条件查找可用辅助列拼接条件"
+                ],
+                "missing": [
+                  "XLOOKUP 六个参数与 VLOOKUP 四个参数的逐项对比",
+                  "版本限制：XLOOKUP 需 Office 365 或 Excel 2021 及以上，WPS 新版也已支持",
+                  "反向查找、从下往上查找、返回最后一个匹配等进阶用法",
+                  "查找区域绝对引用锁定这一常见坑"
+                ],
+                "increment": "提醒查找前取消合并单元格，这是社区摘要里没提到的实战细节，可以再展开成一个小案例。"
+              },
+              "error": null,
+              "latencyMs": 3014
+            },
+            {
+              "temperature": 0.4,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "XLOOKUP 支持双向查找而 VLOOKUP 只能从左往右",
+                  "XLOOKUP 默认精确匹配、可自定义未找到时的返回值",
+                  "多条件查找可用辅助列拼接实现"
+                ],
+                "missing": [
+                  "XLOOKUP 六个参数与 VLOOKUP 四个参数的逐项对比",
+                  "XLOOKUP 支持反向查找、从下往上查找等进阶特性",
+                  "版本限制说明（Office 365、Excel 2021 及 WPS 才可用）",
+                  "VLOOKUP 配合 IFERROR 处理错误值的写法"
+                ],
+                "increment": "提到查找前先取消合并单元格这一实战易错点，社区摘要中较少涉及。"
+              },
+              "error": null,
+              "latencyMs": 3205
+            },
+            {
+              "temperature": 0.6,
+              "score": 72,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "XLOOKUP 可双向查找、VLOOKUP 只能从左往右",
+                  "XLOOKUP 默认精确匹配、可自定义找不到时的返回值",
+                  "多条件查找可用辅助列拼接实现"
+                ],
+                "missing": [
+                  "XLOOKUP 的六个参数结构及前三个必选参数",
+                  "XLOOKUP 的版本限制（Office 365 / Excel 2021 / WPS 才可用）",
+                  "VLOOKUP 配合 IFERROR 处理错误值的写法",
+                  "XLOOKUP 支持反向查找、从下往上查找等进阶特性"
+                ],
+                "increment": "提到查找前先取消合并单元格这一实战易错点，社区摘要里较少直接点出。"
+              },
+              "error": null,
+              "latencyMs": 3318
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d08m",
+      "domain": "新媒体写作",
+      "question": "知乎回答的开头怎么写才能让人愿意读下去？",
+      "questionUrl": "https://www.zhihu.com/question/2108110839878267709",
+      "communityItemCount": 3,
+      "arms": {
+        "noCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2774
+            },
+            {
+              "temperature": 0.4,
+              "score": 58,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2183
+            },
+            {
+              "temperature": 0.6,
+              "score": 58,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2845
+            }
+          ]
+        },
+        "withCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 58,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "开头要直接给结论或最有价值的部分",
+                  "可以用提问或故事吸引读者"
+                ],
+                "missing": [
+                  "社区提到要关注平台推荐与限流机制对阅读的影响",
+                  "社区提到立场性与争议话题对传播的作用",
+                  "社区提醒不必过度在意点赞，先写自己知道的"
+                ],
+                "increment": "你把「研究同话题高赞回答的开头节奏」作为可操作方法提了出来，这一点社区摘要里没有展开。"
+              },
+              "error": null,
+              "latencyMs": 3263
+            },
+            {
+              "temperature": 0.4,
+              "score": 58,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "都强调开头要抓住读者注意力",
+                  "都提到不必过度铺垫背景"
+                ],
+                "missing": [
+                  "社区提到要排查平台推荐机制与账号垂直度对阅读量的影响",
+                  "社区提到立场鲜明、有争议性的内容更容易获得传播",
+                  "社区提醒不要写成又长又散的论文式回答"
+                ],
+                "increment": "用户把「研究同话题高赞回答的开头节奏」作为具体学习方法提出来，比社区泛谈质量更聚焦可执行。"
+              },
+              "error": null,
+              "latencyMs": 3194
+            },
+            {
+              "temperature": 0.6,
+              "score": 58,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "开头别铺垫太多、直接给价值",
+                  "段落要短、节奏要快"
+                ],
+                "missing": [
+                  "社区提到「立场性强、有争议的话题更容易被读完」，你没谈选题与开头的配合",
+                  "社区提到平台限流与领域垂直对阅读量的影响，你没提开头之外的流量因素"
+                ],
+                "increment": "你把「研究同话题高赞回答的开头节奏」提炼成可执行动作，比社区泛谈「写长写短」更聚焦开头这一环。"
+              },
+              "error": null,
+              "latencyMs": 3521
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d09m",
+      "domain": "摄影构图",
+      "question": "新手学摄影，构图到底是在练什么？",
+      "questionUrl": "https://www.zhihu.com/question/46536514",
+      "communityItemCount": 8,
+      "arms": {
+        "noCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 58,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2766
+            },
+            {
+              "temperature": 0.4,
+              "score": 58,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2489
+            },
+            {
+              "temperature": 0.6,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 3012
+            }
+          ]
+        },
+        "withCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "构图是通过安排画面元素来突出视觉焦点",
+                  "三分法等基础法则值得先练扎实",
+                  "构图只是手段，结果和美感才是目的"
+                ],
+                "missing": [
+                  "构图背后有视觉原理和构成逻辑，不只是记法则",
+                  "用看电影、看剧来拆解构图的学习方法",
+                  "构图与摄影思维、美感训练的关系",
+                  "中心构图等其他构图法的适用场景"
+                ],
+                "increment": "暂无明显增量"
+              },
+              "error": null,
+              "latencyMs": 3620
+            },
+            {
+              "temperature": 0.4,
+              "score": 58,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "三分法等基础构图法则的运用",
+                  "引导线等常用构图元素",
+                  "光线对画面的影响"
+                ],
+                "missing": [
+                  "构图背后的视觉原理与视觉焦点、情绪表达的关系",
+                  "构图是感性的审美训练，不只是技术规则",
+                  "用电影或剧集镜头拆解构图的学习方法",
+                  "构图只是手段，最终要服务于画面结果"
+                ],
+                "increment": "暂无明显增量"
+              },
+              "error": null,
+              "latencyMs": 2938
+            },
+            {
+              "temperature": 0.6,
+              "score": 58,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "三分法等基础构图法则的运用",
+                  "光线与拍摄时机的选择"
+                ],
+                "missing": [
+                  "构图背后是视觉焦点与情绪表达，不只是摆位置",
+                  "构图与摄影思维、美感训练的关系",
+                  "用电影或剧集镜头拆解构图的学习方法",
+                  "构图只是手段，最终要看画面结果"
+                ],
+                "increment": "暂无明显增量，用户提到的点社区基本都覆盖了，且讲得更深。"
+              },
+              "error": null,
+              "latencyMs": 3451
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d10m",
+      "domain": "英语学习方法",
+      "question": "背单词总是背了就忘，有什么科学的记忆方法？",
+      "questionUrl": "https://www.zhihu.com/question/2112571114245328981",
+      "communityItemCount": 2,
+      "arms": {
+        "noCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 68,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2729
+            },
+            {
+              "temperature": 0.4,
+              "score": 72,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2791
+            },
+            {
+              "temperature": 0.6,
+              "score": 62,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [],
+                "missing": [],
+                "increment": "暂无可对照的社区回答"
+              },
+              "error": null,
+              "latencyMs": 2749
+            }
+          ]
+        },
+        "withCommunity": {
+          "runs": [
+            {
+              "temperature": 0.2,
+              "score": 72,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "都强调要在拼写和词义之间建立联系，而不是孤立死记",
+                  "都提到用联想或场景让单词记得更牢"
+                ],
+                "missing": [
+                  "社区普遍提到的拆词联想、谐音挂钩等具体记忆技巧，用户没有涉及",
+                  "社区回答里给出的具体拆词示例，用户草稿中缺失"
+                ],
+                "increment": "用户提出了按遗忘曲线安排复习节奏并用软件辅助复习的可执行路径，比社区偏重拆词联想的答法多了一条时间维度的增量。"
+              },
+              "error": null,
+              "latencyMs": 3269
+            },
+            {
+              "temperature": 0.4,
+              "score": 68,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "都强调要在拼写和词义之间建立联系，而不是孤立死记",
+                  "都提到用联想或语境让单词记得更牢"
+                ],
+                "missing": [
+                  "社区回答里具体拆解单词、给例子的做法，用户没有对应的实例",
+                  "社区回答展示了把单词拆成模块再挂钩词义的操作步骤，用户只停留在原则层面"
+                ],
+                "increment": "用户补充了按遗忘曲线安排复习节奏、借助背单词软件复习功能这一相对省心的实操角度，社区摘要里没有展开。"
+              },
+              "error": null,
+              "latencyMs": 3427
+            },
+            {
+              "temperature": 0.6,
+              "score": 68,
+              "publishReady": false,
+              "topicCount": 4,
+              "communityDiff": {
+                "covered": [
+                  "都强调要在单词与词义之间建立联系、形成深度记忆"
+                ],
+                "missing": [
+                  "社区提到的拆词联想、谐音拼音挂钩等具体速记操作",
+                  "社区用具体单词例子演示拆分过程的做法"
+                ],
+                "increment": "用户补充了按遗忘曲线安排复习节奏、借助软件复习功能以及通过美剧和阅读在语境中复现单词的日常路径，比社区偏重拆词速记的视角多了一条「节奏+语境」的复习思路。"
+              },
+              "error": null,
+              "latencyMs": 3173
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "summary": {
+    "n": 10,
+    "paired": {
+      "deltas": [
+        -4,
+        -6.667,
+        -1.333,
+        0,
+        -6,
+        2,
+        1.333,
+        -1.333,
+        0,
+        2
+      ],
+      "dBar": -1.4,
+      "sdDelta": 3.165,
+      "t": -1.399,
+      "df": 9,
+      "critical": 2.262,
+      "significant": false,
+      "sign": {
+        "up": 3,
+        "down": 5,
+        "flat": 2
+      }
+    },
+    "arms": {
+      "noCommunity": {
+        "rmsSigma": 2.852,
+        "meanCv": 0.03,
+        "distinctScores": [
+          58,
+          62,
+          68,
+          72
+        ],
+        "inVacuumBand": 0
+      },
+      "withCommunity": {
+        "rmsSigma": 3.286,
+        "meanCv": 0.036,
+        "distinctScores": [
+          58,
+          62,
+          68,
+          72
+        ],
+        "inVacuumBand": 0
+      }
+    },
+    "flips": [
+      {
+        "id": "d01m",
+        "domain": "pandas 数据清洗",
+        "noMean": 62,
+        "withMean": 58,
+        "flip": "通过 → 未通过"
+      }
+    ],
+    "communityDiffAvailability": {
+      "covered": {
+        "nonEmpty": 29,
+        "total": 30,
+        "rate": 0.967
+      },
+      "missing": {
+        "nonEmpty": 29,
+        "total": 30,
+        "rate": 0.967
+      },
+      "increment": {
+        "nonEmpty": 29,
+        "total": 30,
+        "rate": 0.967
+      }
+    }
+  }
+}

@@ -19,9 +19,10 @@ const plain = (s) => String(s).replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`]+)
 export function setTutorContext(session) {
   if (!initialized) return;
   const loggedIn = Boolean(getToken()) && session;
-  fab.style.display = loggedIn ? '' : 'none';
+  fab.hidden = !loggedIn;
   if (!loggedIn) {
     panel.classList.remove('open');
+    fab.setAttribute('aria-expanded', 'false');
     return;
   }
   context = {
@@ -62,18 +63,20 @@ export function setTutorContext(session) {
 export function openTutor(prefill = '') {
   if (!initialized) return;
   panel.classList.add('open');
+  fab.setAttribute('aria-expanded', 'true');
   const input = panel.querySelector('#tutor-input');
   if (prefill) input.value = prefill;
-  if (!isCoarse()) input.focus(); // 触屏不自动弹键盘，先让人看到面板内容
+  if (isCoarse()) panel.querySelector('.tutor-close').focus();
+  else input.focus();
 }
 
 export function initTutor() {
   if (initialized) return;
   initialized = true;
 
-  fab = el(`<button class="tutor-fab" title="答疑坊：遇到不懂的随时问看山，想改计划也可以直接说">🎓<span>答疑</span></button>`);
+  fab = el(`<button class="tutor-fab" aria-label="答疑坊" aria-expanded="false" aria-controls="tutor-panel">🎓<span>答疑</span></button>`);
   panel = el(`
-    <div class="tutor-panel">
+    <div class="tutor-panel" id="tutor-panel" role="region" aria-label="答疑坊">
       <div class="tutor-head">
         <div style="min-width:0;">
           <b>🎓 答疑坊 <span class="chip chip-blue">简短快答 · 找资料 / 改计划直接说</span></b>
@@ -91,24 +94,28 @@ export function initTutor() {
         </div>
       </div>
       <div class="chat-input">
-        <textarea id="tutor-input" placeholder="比如：「loc 和 iloc 有什么区别？」「找找知乎上循环入门的资料」${isCoarse() ? '' : '（Enter 发送）'}"></textarea>
+        <textarea aria-label="给答疑坊的问题" id="tutor-input" placeholder="比如：「loc 和 iloc 有什么区别？」「找找知乎上循环入门的资料」${isCoarse() ? '' : '（Enter 发送）'}"></textarea>
         <button class="btn btn-primary" id="tutor-send">发送</button>
       </div>
     </div>`);
-  document.body.appendChild(fab);
+  document.getElementById('app-return').appendChild(fab);
   document.body.appendChild(panel);
-  fab.style.display = 'none'; // 等 app.js 首次同步上下文后再决定显隐
+  fab.hidden = true; // 等 app.js 首次同步上下文后再决定显隐
 
   const list = panel.querySelector('#tutor-list');
   const input = panel.querySelector('#tutor-input');
   const sendBtn = panel.querySelector('#tutor-send');
 
-  const toggle = () => {
-    panel.classList.toggle('open');
-    if (panel.classList.contains('open') && !isCoarse()) input.focus(); // 触屏不自动弹键盘
+  const close = () => {
+    panel.classList.remove('open');
+    fab.setAttribute('aria-expanded', 'false');
+    fab.focus();
   };
-  fab.addEventListener('click', toggle);
-  panel.querySelector('.tutor-close').addEventListener('click', () => panel.classList.remove('open'));
+  fab.addEventListener('click', () => panel.classList.contains('open') ? close() : openTutor());
+  panel.querySelector('.tutor-close').addEventListener('click', close);
+  panel.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') close();
+  });
 
   function addMsg(role, content) {
     const isAI = role === 'assistant';

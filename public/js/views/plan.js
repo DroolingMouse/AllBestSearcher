@@ -60,10 +60,18 @@ export function renderPlan(session, navigate, refresh) {
         <button class="tab" data-tab="gantt">📅 甘特图</button>
       </div>
       <div class="card">
-        <div id="tab-fish" class="chart-wrap"></div>
+        <div id="tab-fish" class="chart-wrap" role="region" aria-label="学习路径鱼骨图，可横向滚动" tabindex="0"></div>
         <div id="tab-heat" class="chart-wrap" style="display:none;"></div>
         <div id="tab-gantt" class="chart-wrap" style="display:none;"></div>
       </div>
+      <details class="card chart-data">
+        <summary>查看阶段和知识点列表</summary>
+        <ol>
+          ${stages.map((s) => `<li><a href="#/learn/${esc(s.id)}">${esc(s.name)}</a> · ${s.weeks} 周
+            ${s.topics.length ? `<ul>${s.topics.map((t) => `<li>${esc(t.name)} · 掌握度 ${t.mastery}%</li>`).join('')}</ul>` : ''}
+          </li>`).join('')}
+        </ol>
+      </details>
 
     </div>`);
 

@@ -1,6 +1,6 @@
 // 首页：我的计划列表（多计划管理）+ 新建学习计划
 import { api, getActivePlanId, setActivePlanId } from '../api.js';
-import { el, esc, showOverlay, hideOverlay, toast, stageStatusChip, kanshan } from '../ui.js';
+import { el, esc, showOverlay, hideOverlay, toast } from '../ui.js';
 
 const STATUS_CHIP = {
   diagnosing: ['chip-amber', '诊断中'],
@@ -13,150 +13,128 @@ export function renderHome(session, plans, navigate, refresh) {
 
   main.innerHTML = '';
   const page = el(`
-    <div class="stack">
+    <div class="stack home-page">
       <div class="page-head">
         <h1>🗂️ 我的计划
           <span class="chip chip-gray">${plans.length} 个</span>
         </h1>
-        <p class="page-sub">每个账号可同时进行多条学习路径；点击卡片切换当前计划，数据互相独立。</p>
       </div>
-      <div id="plan-list"></div>
-
-      <div class="card">
-        <h3>📝 新建学习计划</h3>
-        <!-- 移动端专属入口宫格（美团式）：桌面端 display:none 保持原样；窄屏替代下方 tabs+按钮 -->
-        <div class="home-entries">
-          <button class="home-entry" id="btn-wizard-m"><span class="e-ico">🧭</span><span class="e-tx">引导式新建</span><span class="e-sub">推荐 · 分步点选</span></button>
-          <button class="home-entry" id="btn-clarify-m"><span class="e-ico">💬</span><span class="e-tx">对话找方向</span><span class="e-sub">不知道学什么</span></button>
-          <button class="home-entry" id="btn-explore-m"><span class="e-ico">🔥</span><span class="e-tx">热榜找方向</span><span class="e-sub">知乎实时热点</span></button>
-          <button class="home-entry" id="btn-direct-m"><span class="e-ico">✍️</span><span class="e-tx">直接构建</span><span class="e-sub">填表单一步到位</span></button>
-        </div>
-        <div class="tabs" id="plan-mode-tabs" style="width:100%;margin-bottom:14px;">
-          <button class="tab active" data-mode="direct">✍️ 直接构建计划</button>
-          <button class="tab" data-mode="explore">🔥 从知乎热榜找方向</button>
-        </div>
-
-        <div id="mode-direct">
-        <button class="btn btn-primary btn-lg btn-block" id="btn-wizard">🧭 推荐：引导式新建（Step by Step）</button>
-        <button class="btn btn-outline btn-lg btn-block" id="btn-clarify" style="margin-top:8px;">🧭 不知道学什么？对话式找方向</button>
-        <p style="color:var(--ink-3);font-size:12px;margin:8px 0 12px;text-align:center;">像手机激活一样的分步引导：目标 → 现状 → 节奏 → 出发，可视化点选不烧脑</p>
-        <details style="margin-top:4px;">
-          <summary style="cursor:pointer;color:var(--ink-3);font-size:12.5px;">或直接填写表单（老方式）</summary>
-          <div style="margin-top:12px;">
-        <div class="field">
-          <label>学习目标</label>
-          <div class="hint">想学会什么？越具体越好，例如："想学会 Python 数据分析，能独立做销售数据的清洗和可视化"</div>
-          <textarea id="f-goal" placeholder="我想学会……"></textarea>
-        </div>
-        <div class="field">
-          <label>当前水平（自述）</label>
-          <div class="hint">随便描述，之后 AI 还会通过日常聊天帮你做更准确的微诊断</div>
-          <textarea id="f-level" placeholder="比如：会一点 Excel，完全没写过代码……"></textarea>
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label>每天可投入（小时）</label>
-            <input type="number" id="f-hours" min="0.5" max="12" step="0.5" value="2" />
+      <div class="home-layout">
+        <div id="current-plan"></div>
+        <section class="card home-create" aria-labelledby="create-plan-heading">
+          <h2 id="create-plan-heading">新建学习计划</h2>
+          <div class="home-entries">
+            <button class="btn btn-primary btn-lg" id="btn-wizard">🧭 引导式新建</button>
+            <div class="home-alternatives">
+              <button class="btn btn-outline" id="btn-clarify">对话找方向</button>
+              <button class="btn btn-outline" id="btn-explore" aria-controls="mode-explore" aria-expanded="false">热榜找方向</button>
+              <button class="btn btn-outline" id="btn-direct" aria-controls="direct-form" aria-expanded="false">直接填写</button>
+            </div>
           </div>
-          <div class="field">
-            <label>期望周期（周）</label>
-            <input type="number" id="f-weeks" min="1" max="52" value="4" />
+          <div id="direct-form" hidden>
+            <div class="field">
+              <label for="f-goal">学习目标</label>
+              <div class="hint" id="f-goal-hint">例如「学会 Python 数据分析，能独立清洗并可视化销售数据」。</div>
+              <textarea id="f-goal" aria-describedby="f-goal-hint" placeholder="我想学会……"></textarea>
+            </div>
+            <div class="field">
+              <label for="f-level">当前水平（自述）</label>
+              <textarea id="f-level" placeholder="比如：会一点 Excel，完全没写过代码……"></textarea>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="f-hours">每天可投入（小时）</label>
+                <input type="number" id="f-hours" min="0.5" max="12" step="0.5" value="2" />
+              </div>
+              <div class="field">
+                <label for="f-weeks">期望周期（周）</label>
+                <input type="number" id="f-weeks" min="1" max="52" step="1" value="4" />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-lg btn-block" id="btn-start">开始 → AI 澄清与微诊断</button>
           </div>
-        </div>
-        <button class="btn btn-primary btn-lg btn-block" id="btn-start">开始 → AI 澄清与微诊断</button>
-          <p style="color:var(--ink-3);font-size:12px;margin-top:12px;text-align:center;">
-          学习开始前，看山会通过含学习内容的日常生活语境下的<b>自然聊天</b>（而非传统出题）粗略判断你的水平
-        </p>
+          <div id="mode-explore" hidden>
+            <div class="field">
+              <label for="f-direction">你的模糊方向</label>
+              <div class="hint" id="f-direction-hint">例如「想学点编程」或「对做视频感兴趣」。</div>
+              <input type="text" id="f-direction" aria-describedby="f-direction-hint" placeholder="我大概想往……这个方向试试" />
+            </div>
+            <button class="btn btn-primary btn-lg btn-block" id="btn-inspire">从知乎热榜找方向</button>
+            <div id="inspire-slot" role="status"></div>
           </div>
-        </details>
-        </div><!-- /mode-direct -->
-
-        <div id="mode-explore" style="display:none;">
-          <div class="field">
-            <label>你的模糊方向</label>
-            <div class="hint">不用想清楚要学什么，给个大概的感觉就行——比如「想学点编程」「想变得更自律」「对做视频感兴趣」</div>
-            <input type="text" id="f-direction" placeholder="我大概想往……这个方向试试" />
-          </div>
-          <button class="btn btn-primary btn-lg btn-block" id="btn-inspire">🔥 从知乎热榜与搜索找学习方向</button>
-          <p style="color:var(--ink-3);font-size:12px;margin-top:10px;text-align:center;">
-            看山会去知乎热榜和站内搜索里翻一圈，挑出适合起步的学习内容，选中后进入 Step by Step 向导继续建计划
-          </p>
-          <div id="inspire-slot"></div>
-        </div>
+        </section>
+        <section id="plan-list" aria-label="其他计划" hidden></section>
       </div>
     </div>`);
 
   /* ---- 计划列表 ---- */
   const listSlot = page.querySelector('#plan-list');
-  if (plans.length === 0) {
-    listSlot.innerHTML = `
-      <div class="card dash-empty">
-        ${kanshan('sleep', 110)}
-        <p>看山打瞌睡了，创建第一个计划叫醒它。</p>
-      </div>`;
-  } else {
-    const active = getActivePlanId();
-    listSlot.innerHTML = plans
-      .map((p) => {
-        const [cls, label] = STATUS_CHIP[p.status] || STATUS_CHIP.planned;
-        const isActive = p.id === (active || plans[0]?.id);
-        return `
+  const currentSlot = page.querySelector('#current-plan');
+  const activePlan = plans.find((plan) => plan.id === getActivePlanId()) || plans[0];
+  const otherPlans = plans.filter((plan) => plan !== activePlan);
+  currentSlot.hidden = !activePlan;
+  listSlot.hidden = !otherPlans.length;
+
+  function planCard(p, isActive) {
+    const [cls, label] = STATUS_CHIP[p.status] || STATUS_CHIP.planned;
+    const goal = p.goalText || '';
+    return `
         <div class="card plan-item ${isActive ? 'plan-active' : ''}" data-id="${esc(p.id)}">
           <div class="plan-info">
             <div class="t">${esc(p.title)} ${isActive ? '<span class="chip chip-blue">当前</span>' : ''}</div>
             <div class="d">
               <span class="chip ${cls}">${label}</span>
-              目标：${esc(p.goalText.slice(0, 40))}${p.goalText.length > 40 ? '…' : ''}
+              目标：${esc(goal.slice(0, 40))}${goal.length > 40 ? '…' : ''}
               · ${esc((p.updatedAt || '').slice(0, 10))} 更新
             </div>
           </div>
           <div class="plan-actions">
-            <button class="btn btn-primary btn-sm act-open">${p.status === 'planned' ? '查看路径' : '继续'}</button>
-            <button class="btn btn-outline btn-sm act-del">删除</button>
+            <button class="btn ${isActive ? 'btn-primary' : 'btn-outline'} btn-sm act-open">${p.status === 'planned' ? '查看路径' : '继续'}</button>
+            <button class="btn btn-ghost btn-sm act-del">删除</button>
           </div>
         </div>`;
-      })
-      .join('');
-
-    listSlot.querySelectorAll('.plan-item').forEach((cardEl) => {
-      const id = cardEl.dataset.id;
-      cardEl.querySelector('.act-open').addEventListener('click', () => {
-        setActivePlanId(id);
-        const plan = plans.find((x) => x.id === id);
-        toast(`已切换到「${plan?.title || '计划'}」`, 'ok');
-        navigate(plan?.status === 'planned' ? '#/plan' : '#/diagnosis');
-      });
-      cardEl.querySelector('.act-del').addEventListener('click', async () => {
-        if (!window.confirm('确定删除该计划吗？其学习数据（笔记/测验/经验）将一并删除。')) return;
-        try {
-          await api.deletePlan(id);
-          if (getActivePlanId() === id) setActivePlanId('');
-          toast('计划已删除', 'ok');
-          await refresh();
-          navigate('#/home');
-        } catch (err) {
-          toast(err.message, 'err');
-        }
-      });
-    });
+  }
+  if (activePlan) currentSlot.innerHTML = planCard(activePlan, true);
+  if (otherPlans.length) {
+    listSlot.innerHTML = `<h2>其他计划</h2>${otherPlans.map((p) => planCard(p, false)).join('')}`;
   }
 
-  /* ---- 新建计划：模式切换 + 热榜探索 ---- */
-  const modeTabs = page.querySelectorAll('#plan-mode-tabs .tab');
-  modeTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      modeTabs.forEach((t) => t.classList.toggle('active', t === tab));
-      const explore = tab.dataset.mode === 'explore';
-      page.querySelector('#mode-direct').style.display = explore ? 'none' : '';
-      page.querySelector('#mode-explore').style.display = explore ? '' : 'none';
+  page.querySelectorAll('.plan-item').forEach((cardEl) => {
+    const id = cardEl.dataset.id;
+    cardEl.querySelector('.act-open').addEventListener('click', () => {
+      setActivePlanId(id);
+      const plan = plans.find((x) => x.id === id);
+      toast(`已切换到「${plan?.title || '计划'}」`, 'ok');
+      navigate(plan?.status === 'planned' ? '#/plan' : '#/diagnosis');
+    });
+    cardEl.querySelector('.act-del').addEventListener('click', async () => {
+      if (!window.confirm('确定删除该计划吗？其学习数据（笔记/测验/经验）将一并删除。')) return;
+      try {
+        await api.deletePlan(id);
+        if (getActivePlanId() === id) setActivePlanId('');
+        toast('计划已删除', 'ok');
+        await refresh();
+        navigate('#/home');
+      } catch (err) {
+        toast(err.message, 'err');
+      }
     });
   });
 
-  // 移动端宫格入口：行为与桌面入口一一对应（宫格仅窄屏显示，桌面 DOM 与交互不变）
-  page.querySelector('#btn-wizard-m')?.addEventListener('click', () => page.querySelector('#btn-wizard').click());
-  page.querySelector('#btn-clarify-m')?.addEventListener('click', () => page.querySelector('#btn-clarify').click());
-  page.querySelector('#btn-direct-m')?.addEventListener('click', () => modeTabs[0]?.click());
-  page.querySelector('#btn-explore-m')?.addEventListener('click', () => modeTabs[1]?.click());
+  const explore = page.querySelector('#mode-explore');
+  const direct = page.querySelector('#direct-form');
+  const exploreButton = page.querySelector('#btn-explore');
+  const directButton = page.querySelector('#btn-direct');
+  function showEntry(target) {
+    const open = target.hidden;
+    explore.hidden = target !== explore || !open;
+    direct.hidden = target !== direct || !open;
+    exploreButton.setAttribute('aria-expanded', String(!explore.hidden));
+    directButton.setAttribute('aria-expanded', String(!direct.hidden));
+    if (open) target.querySelector('input, textarea')?.focus();
+  }
+  exploreButton.addEventListener('click', () => showEntry(explore));
+  directButton.addEventListener('click', () => showEntry(direct));
 
   page.querySelector('#btn-inspire').addEventListener('click', async (e) => {
     const btn = e.currentTarget;

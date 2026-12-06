@@ -41,10 +41,10 @@ function ensureDom() {
   root = document.createElement('div');
   root.className = 'qfw';
   root.innerHTML = `
-    <button class="qfw-fab" id="qfw-fab" title="知乎开放平台额度">
+    <button class="qfw-fab" id="qfw-fab" aria-label="知乎开放平台额度" aria-expanded="false" aria-controls="qfw-panel">
       <span class="qfw-dot" id="qfw-dot"></span>🌐<span class="qfw-fab-txt">额度</span>
     </button>
-    <div class="qfw-panel" id="qfw-panel">
+    <div class="qfw-panel" id="qfw-panel" role="region" aria-label="知乎开放平台额度">
       <div class="qp-head">
         <span class="qp-title">🌐 开放平台额度</span>
         <span class="qp-actions">
@@ -55,16 +55,28 @@ function ensureDom() {
       <div class="qp-body" id="qfw-body"><div class="qp-note">额度查询中…</div></div>
       <div class="qp-foot">额度详情见「我的」页 · 点外部区域收起</div>
     </div>`;
-  document.body.appendChild(root);
+  document.getElementById('app-return').appendChild(root);
 
-  root.querySelector('#qfw-fab').addEventListener('click', () => toggle(true));
+  const fab = root.querySelector('#qfw-fab');
+  const minimize = root.querySelector('#qfw-min');
+  fab.addEventListener('click', () => {
+    toggle(!isOpen());
+    if (isOpen()) minimize.focus();
+  });
   root.querySelector('#qfw-min').addEventListener('click', (e) => {
     e.stopPropagation();
     toggle(false);
+    fab.focus();
   });
   root.querySelector('#qfw-refresh').addEventListener('click', (e) => {
     e.stopPropagation();
     load(true);
+  });
+  root.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isOpen()) {
+      toggle(false);
+      fab.focus();
+    }
   });
   // 展开状态下点击面板外任意区域收起（悬浮球自身的点击不算“外部”）
   document.addEventListener('click', (e) => {
@@ -80,6 +92,7 @@ function ensureDom() {
 function applyState() {
   const open = visible && isOpen();
   root.classList.toggle('is-open', open);
+  root.querySelector('#qfw-fab').setAttribute('aria-expanded', String(open));
   if (open) load(false);
 }
 

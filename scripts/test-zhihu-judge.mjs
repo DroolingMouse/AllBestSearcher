@@ -74,15 +74,14 @@ for (const model of models) {
 }
 
 if (FULL) {
-  console.log('—— 3. 完整预审 gradeRealAnswer（K=3 + 社区参考 + 边缘时第二裁判）——');
+  console.log('—— 3. v2 完整预审（学习量规 + 独立发布建议及社区反馈）——');
   const out = await timed('gradeRealAnswer', () => gradeRealAnswer(stage, question, answer, { community }));
   if (out) {
-    console.log(`   均分 ${out.confidence.mean} ± ${out.confidence.ci}（runs=${out.confidence.runs}，σ=${out.confidence.sigma}，edge=${out.confidence.edge}）`);
-    console.log(`   判定 verdict=${out.confidence.verdict} finalScore=${out.confidence.finalScore} disagree=${out.confidence.disagree} kEff=${out.confidence.kEff} sigmaEff=${out.confidence.sigmaEff}`);
+    console.log(`   学习均分 ${out.confidence.mean}（runs=${out.confidence.runs}，σ=${out.confidence.sigma}）`);
+    console.log(`   判定 ${out.confidence.verdict} · ${out.confidence.resolution} · ${out.confidence.reviewReasons.join('、')}`);
+    console.log(`   发布建议：${out.publication.status} · ${out.publication.reason}`);
     console.log(`   第二裁判：status=${out.secondJudge.status} model=${out.secondJudge.model} score=${out.secondJudge.score} note=${out.secondJudge.note}`);
-    console.log(`   社区对照：covered=${JSON.stringify(out.communityDiff.covered)}`);
-    console.log(`            missing=${JSON.stringify(out.communityDiff.missing)}`);
-    console.log(`            increment=${out.communityDiff.increment}`);
+    console.log(`   社区对照（${out.communityFeedbackStatus}）：${JSON.stringify(out.communityDiff)}`);
     console.log(`   知识点：${out.topicScores.map((t) => `${t.topic} ${t.score}(σ=${t.sigma})`).join(' / ')}`);
   }
 }

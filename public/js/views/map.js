@@ -5,7 +5,7 @@
 import { api } from '../api.js';
 import { el, esc, kanshan, toast, isCoarse } from '../ui.js';
 import { buildClayTrain } from './train.js';
-import { renderTravelCard, travelProgress, openTravelModal } from './travel.js';
+import { isTravelUnlocked, renderTravelCard, travelProgress, openTravelModal } from './travel.js';
 
 const PROVINCES = [
   '北京', '天津', '河北', '山西', '内蒙古', '辽宁', '吉林', '黑龙江', '上海', '江苏', '浙江', '安徽',
@@ -133,6 +133,7 @@ let cleanup = null;
 
 export async function renderMapPage(session, navigate, refresh) {
   const main = document.getElementById('main');
+  const hash = location.hash;
   const plan = session?.plan;
   if (!plan) {
     navigate('#/home');
@@ -151,18 +152,25 @@ export async function renderMapPage(session, navigate, refresh) {
   } catch {
     /* 拉取失败按无指纹处理 */
   }
+  if (location.hash !== hash) return;
 
   // 路线按当前阶段过滤与排序：车站以 stageId 对应阶段（阶段增删 / 重排后不再错位）
   const stageIndex = new Map(plan.stages.map((s, i) => [s.id, i]));
   const savedRoute = plan.route || null;
+  const seenStageIds = new Set();
   const route = savedRoute
     ? {
         ...savedRoute,
         stations: (savedRoute.stations || [])
-          .filter((st) => stageIndex.has(st.stageId))
+          .filter((st) => {
+            if (!stageIndex.has(st.stageId) || seenStageIds.has(st.stageId)) return false;
+            seenStageIds.add(st.stageId);
+            return true;
+          })
           .sort((a, b) => (stageIndex.get(a.stageId) ?? 0) - (stageIndex.get(b.stageId) ?? 0))
       }
     : null;
+  if (route && route.stations.length !== plan.stages.length) route.needsRefresh = true;
   const completed = route ? route.stations.filter((st) => plan.stages.find((s) => s.id === st.stageId)?.status === 'reviewed').length : 0;
   const month = new Date().getMonth();
   const autoSeason = month >= 2 && month <= 4 ? '春' : month >= 5 && month <= 7 ? '夏' : month >= 8 && month <= 10 ? '秋' : '冬';
@@ -176,16 +184,16 @@ export async function renderMapPage(session, navigate, refresh) {
         <h1>🗺️ 学习地图
           <span class="page-actions">
             <span class="chip chip-blue">${esc(plan.title)}</span>
-            ${route ? `<span class="chip chip-green">${SEASON_ICONS[autoSeason]} 已完成 ${completed} / ${route.stations.length} 站</span>` : ''}
+            ${route?.stations.length ? `<span class="chip chip-green">${SEASON_ICONS[autoSeason]} 已完成 ${completed} / ${route.stations.length} 站</span>` : ''}
           </span>
         </h1>
-        <p class="page-sub">选一个想"云游"的省份，看山会把你的学习阶段串成省内的一条小火车路线——每完成一个阶段的复盘，小火车就前进一站，开过的荒地就会长出风景。黏土微缩沙盘按当前季节自动切换 ${SEASON_ICONS[autoSeason]} ${autoSeason} 日主题，可拖拽旋转、${isCoarse() ? '双指捏合缩放' : '滚轮缩放'}。</p>
+        <p class="page-sub">选择省份，把学习阶段串成火车路线。完成复盘后前进一站，沿途沙盘随进度生长。当前为 ${SEASON_ICONS[autoSeason]} ${autoSeason} 日主题，可拖拽旋转、${isCoarse() ? '双指捏合缩放' : '滚轮缩放'}。</p>
       </div>
 
       <div class="card">
         <div class="row-between" style="gap:10px;flex-wrap:wrap;">
           <div class="field" style="margin:0;flex:1;min-width:220px;">
-            <label>省 / 直辖市 / 自治区 / 特别行政区</label>
+            <label for="map-province">省 / 直辖市 / 自治区 / 特别行政区</label>
             <select id="map-province" class="stage-switch" style="width:100%;">
               ${PROVINCES.map((p) => `<option ${route?.province === p ? 'selected' : ''}>${p}</option>`).join('')}
             </select>
@@ -203,27 +211,31 @@ export async function renderMapPage(session, navigate, refresh) {
           <button class="btn btn-primary" id="btn-map-shot" style="padding:3px 12px;font-size:12px;border-radius:999px;margin-left:auto;">📸 打卡这一刻</button>
         </div>
         ${route?.intro ? `<div class="stage-milestone" style="margin-top:12px;">🚉 ${esc(route.intro)}</div>` : ''}
-        ${route?.needsRefresh ? `<div class="map-stale" id="map-stale">⚠️ 学习阶段已经改过，地图路线还是按旧的阶段串的。<button class="btn btn-primary btn-sm" id="btn-map-regen">重新生成路线</button></div>` : ''}
+        ${route?.needsRefresh ? `<div class="map-stale" id="map-stale">⚠️ 地图路线与当前学习阶段不一致，请重新生成路线。<button class="btn btn-primary btn-sm" id="btn-map-regen">重新生成路线</button></div>` : ''}
         <div id="map-canvas" style="margin:14px auto 0;max-width:940px;"></div>
-        <div id="map-caption" style="color:var(--ink-3);font-size:12px;margin-top:8px;"></div>
+        <div id="map-caption" class="map-caption" role="status"></div>
+        <details class="chart-data">
+          <summary>查看学习阶段</summary>
+          <ol>${plan.stages.map((s) => `<li><a href="#/learn/${esc(s.id)}">${esc(s.name)}</a></li>`).join('')}</ol>
+        </details>
         <div id="map-travel" style="margin-top:12px;"></div>
       </div>
     </div>`);
 
   main.appendChild(page);
 
+  let travelBusy = false;
   // 重新生成路线（「重新生成路线」与阶段修改后的提示条共用）
   const regenerateRoute = async () => {
     const btn = page.querySelector('#btn-map-gen');
+    if (btn.disabled || travelBusy) return;
     btn.disabled = true;
     const canvas = page.querySelector('#map-canvas');
     canvas.innerHTML = '<div class="chart-empty" style="padding:30px 0;">🚂 看山正在把学习阶段铺进路线…（约 10~20 秒）</div>';
     try {
-      const out = await api.planRoute(page.querySelector('#map-province').value);
-      await refresh();
-      btn.disabled = false;
-      buildScene(page.querySelector('#map-canvas'), out.route, session.plan, page, session, previewSeason || undefined, terrainHint);
-      page.querySelector('#map-stale')?.remove();
+      await api.planRoute(page.querySelector('#map-province').value);
+      const latestSession = await refresh();
+      if (page.isConnected) await renderMapPage(latestSession, navigate, refresh);
     } catch (err) {
       canvas.innerHTML = `<div class="chart-empty" style="padding:30px 0;">${esc(err.message)}</div>`;
       btn.disabled = false;
@@ -237,17 +249,17 @@ export async function renderMapPage(session, navigate, refresh) {
       previewSeason = chip.dataset.season || '';
       page.querySelectorAll('.season-chip').forEach((c) => { c.style.background = ''; c.style.color = ''; });
       if (previewSeason) { chip.style.background = 'var(--primary)'; chip.style.color = '#fff'; }
-      if (plan.route) buildScene(page.querySelector('#map-canvas'), plan.route, plan, page, session, previewSeason || undefined, terrainHint);
+      if (route?.stations.length) buildScene(page.querySelector('#map-canvas'), route, plan, page, session, previewSeason || undefined, terrainHint);
     });
   });
 
   // 重播生长：重建场景即重新播放「火车开到哪、沙盘长到哪」的开场动画
   page.querySelector('#btn-map-replay').addEventListener('click', () => {
-    if (!plan.route) {
+    if (!route?.stations.length) {
       toast('先生成学习路线，再看沙盘生长吧', 'err');
       return;
     }
-    buildScene(page.querySelector('#map-canvas'), plan.route, plan, page, session, previewSeason || undefined, terrainHint);
+    buildScene(page.querySelector('#map-canvas'), route, plan, page, session, previewSeason || undefined, terrainHint);
   });
 
   // 打卡：把当前沙盘视角拍成照片收进相册（同步渲染一帧再 toDataURL，避免黑屏）
@@ -274,31 +286,32 @@ export async function renderMapPage(session, navigate, refresh) {
   });
 
   // 毕业旅行攻略：全部阶段复盘完成后，看山把云游路线写成真实可出发的旅行攻略（未完成时可预览）
-  let travelBusy = false;
   const generateTravel = async () => {
-    if (travelBusy || !route) return;
+    if (travelBusy || !route?.stations.length || page.querySelector('#btn-map-gen').disabled) return;
     travelBusy = true;
     const box = page.querySelector('#map-travel');
-    const stop = travelProgress(box, route);
+    const unlocked = isTravelUnlocked(plan, route);
+    const stop = travelProgress(box, route, unlocked);
     try {
       const out = await api.planTravel();
       plan.travel = out.travel; // 同步到页面闭包里的计划对象，后续渲染直接读取
-      stop();
-      renderTravelCard(box, { plan, route, completed, onGenerate: generateTravel });
-      openTravelModal({ plan, route, completed, onGenerate: generateTravel });
-      toast('看山把毕业旅行攻略写好了 🎓', 'ok');
+      if (!page.isConnected) return;
+      renderTravelCard(box, { plan, route, onGenerate: generateTravel });
+      openTravelModal({ plan, route, onGenerate: generateTravel });
+      toast(unlocked ? '看山把毕业旅行攻略写好了 🎓' : '毕业旅行攻略预览已生成', 'ok');
     } catch (err) {
-      stop();
-      renderTravelCard(box, { plan, route, completed, onGenerate: generateTravel });
+      if (!page.isConnected) return;
+      renderTravelCard(box, { plan, route, onGenerate: generateTravel });
       toast(err.message || '攻略生成失败，请稍后再试', 'err');
     } finally {
+      stop();
       travelBusy = false;
     }
   };
 
-  if (route) {
-    buildScene(page.querySelector('#map-canvas'), route, plan, page, session, undefined, terrainHint);
-    renderTravelCard(page.querySelector('#map-travel'), { plan, route, completed, onGenerate: generateTravel });
+  if (route?.stations.length) {
+    buildScene(page.querySelector('#map-canvas'), route, plan, page, session, previewSeason || undefined, terrainHint);
+    renderTravelCard(page.querySelector('#map-travel'), { plan, route, onGenerate: generateTravel });
   } else {
     page.querySelector('#map-canvas').innerHTML = `
       <div class="card chart-empty">${kanshan('idle', 100)}<div>选一个省份，看山把你的学习阶段串成一条省内小火车路线。</div></div>`;
@@ -321,12 +334,13 @@ function stationProgress(plan, session, stageId) {
   return cells * 25;
 }
 
-// 生长百分比 = 全部站点 4 格进度的平均值（0~100）
+// 生长百分比按当前计划的阶段数计算，旧路线缺失的阶段暂不计分。
 function growthPct(plan, session, route) {
   const stations = route.stations || [];
   if (!stations.length) return 0;
   const sum = stations.reduce((a, st) => a + stationProgress(plan, session, st.stageId), 0);
-  return Math.round(sum / stations.length);
+  const total = plan.stages.length;
+  return sum === total * 100 ? 100 : Math.min(99, Math.round(sum / total));
 }
 
 // 站点着色：按 4 格进度取状态色（≥50% 已测验橙、≥25% 进行中橙、0% 保持待进行灰、满格/复盘绿）
@@ -1977,9 +1991,11 @@ function buildScene(canvas, route, plan, page, session, seasonOverride, terrainH
         <div class="map-growth mg-intro${pctTarget >= 100 ? ' mg-done' : ''}">
           <div class="mg-head"><span>🌱 沙盘生长</span><b class="mg-pct">0%</b></div>
           <div class="mg-bar"><i class="mg-fill"></i></div>
-          <div class="mg-tip">${pctTarget >= 100
-            ? `🎉 全部 ${total} 站都已达成，整片沙盘长满了！`
-            : `完成「${esc(nextStage ? nextStage.name : '下一阶段')}」阶段的复盘，小火车就开往下一站，沿途长出新的风景`}</div>
+          <div class="mg-tip">${route.needsRefresh
+            ? '请重新生成路线，让沙盘与当前学习阶段同步。'
+            : pctTarget >= 100
+              ? `🎉 全部 ${total} 站都已达成，整片沙盘长满了！`
+              : `完成「${esc(nextStage ? nextStage.name : '下一阶段')}」阶段的复盘，小火车就开往下一站，沿途长出新的风景`}</div>
         </div>`);
       canvas.appendChild(growthUI);
       const mgFill = growthUI.querySelector('.mg-fill');

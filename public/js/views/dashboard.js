@@ -38,7 +38,7 @@ export function renderDashboard(session, navigate) {
             ${plan.adjustCount ? `<span class="chip chip-amber">动态调整 ${plan.adjustCount} 次</span>` : ''}
           </span>
         </h1>
-        <p class="page-sub">你的学习数据一屏纵览：成绩走势、掌握情况热力图与学习日程甘特图。</p>
+        <p class="page-sub">查看测验成绩、知识点掌握度与阶段日程。</p>
       </div>
 
       <div class="stats-row">
@@ -52,6 +52,9 @@ export function renderDashboard(session, navigate) {
         <div class="dash-card span-2">
           <h3>📈 成绩走势 <span class="sub">每次测验得分 与 平均掌握度变化</span></h3>
           <div id="dash-line" class="echart"></div>
+          ${gradedQuizzes.length ? `<details class="chart-data"><summary>查看历次测验得分</summary><ol>
+            ${gradedQuizzes.map((q) => `<li>${esc(plan.stages.find((s) => s.id === q.stageId)?.name || '阶段测验')} · ${q.result.overall.score} 分</li>`).join('')}
+          </ol></details>` : ''}
         </div>
 
         <div class="dash-card">
